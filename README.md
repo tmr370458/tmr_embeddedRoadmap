@@ -1,0 +1,98 @@
+# 嵌入式全栈路线图
+
+一个**索引 + 编排**型的嵌入式学习文档站。不转载他人教程，只回答三件事：学什么、按什么顺序、学到什么程度算够。
+
+覆盖范围：C 语言与电路地基 → 51 / STM32 → 通信协议 / RTOS / 底层机制 → 工程化 / 嵌入式 Linux / 面试，另有电子设计竞赛专题。
+
+## 本地运行
+
+```bash
+pnpm install
+pnpm dev      # http://localhost:5173
+```
+
+## 构建
+
+```bash
+pnpm build    # 输出到 docs/.vitepress/dist
+pnpm preview
+```
+
+## 目录结构
+
+```
+docs/
+├── .vitepress/config.mts   # 站点配置、侧边栏、搜索
+├── .vitepress/theme/       # 自定义样式（栏目入口卡片）
+├── index.md                # 首页
+├── start/                  # 使用说明与环境准备
+├── roadmap/                # 阶段 0–3 的学习路径
+├── resources/              # 中英文资源索引、手册、硬件
+└── contest/                # 电子设计竞赛专题
+    ├── control/            # 知识地图（感知/决策/执行/调试）
+    ├── cases/              # 按年份拆解的案例
+    ├── modules-code/       # 9 组可运行模块代码
+    └── drills/             # 训练题库与迷你赛
+```
+
+## 新增一页
+
+1. 在对应目录建 `.md`
+2. 在 `docs/.vitepress/config.mts` 的 `sidebar` 里加一条链接
+3. 跑 `pnpm dev` 确认
+
+## 写作约定
+
+每篇尽量按四段式组织，读者能快速判断要不要读：
+
+1. 要解决的问题
+2. 前置知识
+3. 学习材料（带难度标记）
+4. 验收项目
+
+资源标记：🟢 入门 / 🟡 进阶 / 🔴 硬核 / 🎬 视频 / 📕 书 / ⚠️ 有过时内容。
+
+## 部署
+
+静态站点，产物在 `docs/.vitepress/dist`，任意平台可托管。
+
+### GitHub Pages（推荐）
+
+工作流已配好：`.github/workflows/deploy.yml`。
+
+1. 在 GitHub 新建仓库，把本项目推上去（`main` 或 `master` 分支）
+2. 仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**
+3. 之后每次 push 自动构建发布
+
+`base` 路径由工作流自动判断：
+
+- 仓库名形如 `<user>.github.io` → 部署在根路径 `/`
+- 其他仓库名 → 自动使用 `/<repo>/`，不需要手改配置
+
+### 自定义域名
+
+1. 在 `docs/public/` 下新建 `CNAME` 文件，内容写你的域名（不带 `https://`）
+2. 域名 DNS 添加 CNAME 指向 `<user>.github.io`
+3. 仓库 Settings → Pages → Custom domain 填同一个域名，勾选 Enforce HTTPS
+
+自定义域名是根路径部署，工作流里的 `DOCS_BASE` 需要改成 `/`。
+
+### Cloudflare Pages / Vercel
+
+| 平台 | 构建命令 | 输出目录 |
+| --- | --- | --- |
+| Cloudflare Pages | `pnpm build` | `docs/.vitepress/dist` |
+| Vercel | `pnpm build` | `docs/.vitepress/dist` |
+
+两者都部署在根路径，不需要设置 `DOCS_BASE`。
+
+### 本地验证部署产物
+
+```bash
+pnpm build
+pnpm preview     # http://localhost:4173
+```
+
+## 版权
+
+站内只做索引与链接编排，教程、手册、视频的版权归原作者所有。

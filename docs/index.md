@@ -1,0 +1,92 @@
+---
+layout: home
+
+hero:
+  name: 嵌入式全栈路线图
+  text: 从一块开发板，到一份嵌入式岗位
+  tagline: 把散落在网上的教程、手册、课程和赛题，编排成一条能走完的路
+  actions:
+    - theme: brand
+      text: 开始学习
+      link: /roadmap/
+    - theme: alt
+      text: 先看资源库
+      link: /resources/
+    - theme: alt
+      text: 电赛专题
+      link: /contest/
+
+features:
+  - title: 一条路径，不是一堆链接
+    details: 每个阶段都有前置依赖、验收标准和对应的人力投入，避免"收藏了几百个链接，一个都没看完"。
+  - title: 深度对齐岗位
+    details: 从点灯到能独立完成启动流程、Bootloader、RTOS 调度和 Linux 驱动，按真实 JD 的知识点倒推。
+  - title: 电赛单独成块
+    details: 只做控制类。2001–2025 历年真题、可用的开源案例拆解、模块代码和必会清单，和主线学习不混在一起。
+  - title: 只做索引与编排
+    details: 教程、手册、视频的版权归原作者。本站负责告诉你"先学什么、学到哪、怎么验证学会了"。
+---
+
+## 电赛控制类 · 七个栏目
+
+<div class="entry-grid">
+  <a class="entry-card" href="contest/control/">
+    <span class="entry-num">01</span>
+    <span class="entry-title">知识地图</span>
+    <span class="entry-desc">感知 / 决策 / 执行 / 调试</span>
+  </a>
+  <a class="entry-card" href="contest/problems">
+    <span class="entry-num">02</span>
+    <span class="entry-title">真题库</span>
+    <span class="entry-desc">2001–2025 + 14 道精讲</span>
+  </a>
+  <a class="entry-card" href="contest/cases/">
+    <span class="entry-num">03</span>
+    <span class="entry-title">案例库</span>
+    <span class="entry-desc">方案、代码、机械、标定、踩坑</span>
+  </a>
+  <a class="entry-card" href="contest/modules-code/">
+    <span class="entry-num">04</span>
+    <span class="entry-title">代码模块库</span>
+    <span class="entry-desc">15 组可运行代码与排错表</span>
+  </a>
+  <a class="entry-card" href="contest/prepare">
+    <span class="entry-num">05</span>
+    <span class="entry-title">学习路径</span>
+    <span class="entry-desc">六阶段 + 量化验收标准</span>
+  </a>
+  <a class="entry-card" href="contest/selection">
+    <span class="entry-num">06</span>
+    <span class="entry-title">器件与工具</span>
+    <span class="entry-desc">选型对比 + 囤货清单</span>
+  </a>
+  <a class="entry-card" href="contest/drills/">
+    <span class="entry-num">07</span>
+    <span class="entry-title">训练题库</span>
+    <span class="entry-desc">定速 / 定点 / 定角 / 定轨迹</span>
+  </a>
+</div>
+
+## 这套资料解决什么问题
+
+网上嵌入式资料不缺，缺的是**顺序**和**停止条件**。常见困境：
+
+- 教程看了一堆，每个都停在点灯和串口，不知道下一步是什么
+- 学完 STM32 不知道离岗位还差多远
+- 想做电赛，但不知道要准备哪些模块、什么时间点开始
+- 英文资料质量高，但不知道哪些值得啃
+
+这里按"能走通"来组织：
+
+| 阶段 | 目标 | 验收标准 |
+| --- | --- | --- |
+| 0 地基 | 会写能编译的 C，看得懂原理图 | 手写一个不用库的延时和 GPIO 操作 |
+| 1 单片机 | 掌握一颗 MCU 的外设体系 | 独立做出带中断、DMA、定时器的完整项目 |
+| 2 系统 | 理解协议、调度和底层机制 | 能读启动文件，能移植一个 RTOS |
+| 3 岗位 | 具备工程化与调试能力 | 能独立定位一个偶发死机问题 |
+
+## 从哪里开始
+
+1. 读 [怎么用](./start/how-to-use)，搞清这套资料的边界
+2. 按 [环境准备](./start/setup) 把工具链装好，别在配置上卡三天
+3. 进 [路线图](./roadmap/)，从你当前所在的阶段切入，不用从第一页读起
