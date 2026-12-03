@@ -1,15 +1,20 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
+const rawBase = process.env.DOCS_BASE || '/'
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
+
 export default withMermaid(
   defineConfig({
     lang: 'zh-CN',
     title: '嵌入式全栈路线图',
     description: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛专题的整合式学习路径',
     // GitHub Pages 项目站点部署时由工作流传入 /repo/，本地与用户站点保持 /
-    base: process.env.DOCS_BASE || '/',
+    base,
     head: [
       ['meta', { name: 'theme-color', content: '#0e7490' }],
+      ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+      ['link', { rel: 'apple-touch-icon', href: `${base}logo.svg` }],
     ],
     cleanUrls: true,
     lastUpdated: true,
