@@ -66,6 +66,7 @@ docs/
 - `SITE_URL` 环境变量：部署时由工作流注入（如 `https://<user>.github.io/<repo>/`），用于生成 `sitemap.xml` 和绝对地址的 `og:image`。本地不设则不生成 sitemap。
 - Mermaid 图由 `docs/.vitepress/theme/Mermaid.vue` 在浏览器端按需加载，不再进入主包；写 ` ```mermaid ` 代码块即可，无需额外配置。
 - 原理图用内联 `<svg class="fig">`，样式见 `custom.css` 的 `.fig` 系列，`fill`/`stroke` 全用 `currentColor` 和主题变量，自动适配深色模式。
+- 访问统计在 `theme/VisitStats.vue`，用 abacus 免费计数接口，站点总量与本页阅读量分开计。换命名空间（`NS` 常量）即可从零重新计数；接口不可用时整块自动隐藏。
 
 ## 部署
 

@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '首页底部加访问统计',
+    desc: '显示本站访问量与本页阅读量，同一次打开只计一次；另补 robots.txt 和搜索引擎收录指南。',
+    url: '/start/how-to-be-indexed',
+    tag: '站点',
+  },
+  {
+    date: '2026-12-05',
     title: '关键页面补原理图',
     desc: 'PID 闭环与串级、串口接收状态机、互补滤波、电机链路、内存布局等 6 张图，跟随深浅色主题自动变色。',
     url: '/contest/modules-code/pid',

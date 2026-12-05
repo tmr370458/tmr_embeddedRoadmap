@@ -107,6 +107,7 @@ export default defineConfig({
             { text: '这套资料是什么', link: '/start/' },
             { text: '怎么用', link: '/start/how-to-use' },
             { text: '环境准备', link: '/start/setup' },
+              { text: '让搜索引擎收录', link: '/start/how-to-be-indexed' },
           ],
         },
       ],
