@@ -1,3 +1,9 @@
+---
+title: 电路与数电
+type: knowledge
+stage: 0
+tags: [电路, 数电, 电平]
+---
 # 电路与数电
 
 ## 要解决的问题

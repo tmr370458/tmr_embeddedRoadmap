@@ -1,3 +1,9 @@
+---
+title: STM32 外设
+type: knowledge
+stage: 1
+tags: [STM32, 外设, DMA, 中断]
+---
 # STM32 外设
 
 ## 要解决的问题

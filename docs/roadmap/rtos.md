@@ -1,3 +1,9 @@
+---
+title: RTOS
+type: knowledge
+stage: 2
+tags: [RTOS, 调度, 同步]
+---
 # RTOS
 
 ## 要解决的问题

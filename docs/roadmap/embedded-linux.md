@@ -1,3 +1,9 @@
+---
+title: 嵌入式 Linux
+type: knowledge
+stage: 3
+tags: [Linux, 设备树, 驱动]
+---
 # 嵌入式 Linux
 
 ## 要解决的问题

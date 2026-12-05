@@ -1,3 +1,9 @@
+---
+title: 底层机制
+type: knowledge
+stage: 2
+tags: [启动流程, 链接脚本, Bootloader]
+---
 # 底层机制
 
 ## 要解决的问题

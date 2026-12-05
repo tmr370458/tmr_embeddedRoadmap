@@ -1,3 +1,9 @@
+---
+title: C 语言
+type: knowledge
+stage: 0
+tags: [C语言, 指针, 内存]
+---
 # C 语言
 
 ## 要解决的问题

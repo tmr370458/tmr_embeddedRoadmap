@@ -68,6 +68,7 @@ export default withMermaid(
             items: [
               { text: '51 入门', link: '/roadmap/8051' },
               { text: 'STM32 外设', link: '/roadmap/stm32' },
+              { text: '综合项目', link: '/roadmap/project' },
             ],
           },
           {
@@ -76,6 +77,7 @@ export default withMermaid(
               { text: '通信协议', link: '/roadmap/protocols' },
               { text: 'RTOS', link: '/roadmap/rtos' },
               { text: '底层机制', link: '/roadmap/low-level' },
+              { text: '调试与排错', link: '/roadmap/debug' },
             ],
           },
           {

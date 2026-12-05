@@ -1,3 +1,9 @@
+---
+title: 工程化能力
+type: knowledge
+stage: 3
+tags: [Git, CMake, 单元测试, CI]
+---
 # 工程化能力
 
 ## 要解决的问题

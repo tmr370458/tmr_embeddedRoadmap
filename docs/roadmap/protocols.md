@@ -1,3 +1,9 @@
+---
+title: 通信协议
+type: knowledge
+stage: 2
+tags: [UART, I2C, SPI, CAN]
+---
 # 通信协议
 
 ## 要解决的问题
