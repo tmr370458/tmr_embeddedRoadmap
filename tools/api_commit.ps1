@@ -24,12 +24,23 @@ $headers = @{
 $api = "https://api.github.com/repos/$Repo"
 
 function Invoke-GH($method, $uri, $body) {
-  $args = @{ Method = $method; Uri = $uri; Headers = $headers; TimeoutSec = 60 }
+  $req = @{ Method = $method; Uri = $uri; Headers = $headers; TimeoutSec = 60 }
   if ($null -ne $body) {
-    $args.Body = ($body | ConvertTo-Json -Depth 10 -Compress)
-    $args.ContentType = 'application/json; charset=utf-8'
+    # 必须显式编码成 UTF-8 字节，否则中文提交说明在 PS 5.1 下会变成乱码被拒。
+    $json = $body | ConvertTo-Json -Depth 10 -Compress
+    $req.Body = [Text.Encoding]::UTF8.GetBytes($json)
+    $req.ContentType = 'application/json; charset=utf-8'
   }
-  Invoke-RestMethod @args
+  try {
+    Invoke-RestMethod @req
+  } catch {
+    $resp = $_.Exception.Response
+    if ($resp) {
+      $reader = New-Object IO.StreamReader($resp.GetResponseStream())
+      throw "$method $uri failed: $($reader.ReadToEnd())"
+    }
+    throw
+  }
 }
 
 $ref = Invoke-GH GET "$api/git/ref/heads/$Branch" $null
