@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '首屏体积减半，标签页支持多条件筛选',
+    desc: 'mermaid 改为按需加载，主包从 665KB 降到约 166KB；标签索引可同时按年份、难度、阶段过滤。',
+    url: '/contest/tags',
+    tag: '性能',
+  },
+  {
+    date: '2026-12-05',
     title: '新增站点 404、sitemap 与分享卡片',
     desc: '搜索收录更完整，微信 / X 分享能看到标题图和简介，「更新于」时间也修正为真实提交时间。',
     url: '/',

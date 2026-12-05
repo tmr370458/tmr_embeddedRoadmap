@@ -61,6 +61,7 @@ docs/
 - `docs/.vitepress/data/changelog.mts`：首页「最近更新」的数据源，每次发内容在最前面加一条即可。
 - `tools/gen_og.py`：生成分享卡片 `docs/public/og-image.png`（1200×630）。改了站点标题或主色后重跑。
 - `SITE_URL` 环境变量：部署时由工作流注入（如 `https://<user>.github.io/<repo>/`），用于生成 `sitemap.xml` 和绝对地址的 `og:image`。本地不设则不生成 sitemap。
+- Mermaid 图由 `docs/.vitepress/theme/Mermaid.vue` 在浏览器端按需加载，不再进入主包；写 ` ```mermaid ` 代码块即可，无需额外配置。
 
 ## 部署
 

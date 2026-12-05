@@ -6,13 +6,16 @@ tags: [标签, 索引]
 
 # 标签索引
 
-电赛与路线图页面都在 frontmatter 里标了 `type / tags`，案例还有 `year / difficulty`。这一页自动读取，点标签即可筛选。
+电赛与路线图页面都在 frontmatter 里标了 `type / tags`，案例还有 `year / difficulty`。这一页自动读取，可以按标签、年份、难度、阶段组合筛选。
 
 <script setup>
 import { data } from '../.vitepress/data/contest.data.mts'
 import { computed, ref } from 'vue'
 
 const selected = ref('')
+const year = ref('')
+const difficulty = ref('')
+const stage = ref('')
 
 const typeLabels = {
   case: '案例',
@@ -34,9 +37,34 @@ const tagCount = computed(() => {
   return [...m.entries()].sort((a, b) => b[1] - a[1])
 })
 
-const rows = computed(() =>
-  selected.value ? data.filter((p) => p.tags.includes(selected.value)) : data
+const years = computed(() =>
+  [...new Set(data.map((p) => p.year).filter(Boolean))].sort((a, b) => b - a)
 )
+
+const stages = computed(() =>
+  [...new Set(data.map((p) => p.stage).filter((v) => v !== undefined))].sort((a, b) => a - b)
+)
+
+const rows = computed(() =>
+  data.filter((p) => {
+    if (selected.value && !p.tags.includes(selected.value)) return false
+    if (year.value && p.year !== Number(year.value)) return false
+    if (difficulty.value && p.difficulty !== Number(difficulty.value)) return false
+    if (stage.value && p.stage !== Number(stage.value)) return false
+    return true
+  })
+)
+
+const hasFilter = computed(
+  () => Boolean(selected.value || year.value || difficulty.value || stage.value)
+)
+
+function reset() {
+  selected.value = ''
+  year.value = ''
+  difficulty.value = ''
+  stage.value = ''
+}
 
 const groups = computed(() => {
   const m = new Map()
@@ -47,6 +75,31 @@ const groups = computed(() => {
   return [...m.entries()]
 })
 </script>
+
+<div class="filter-bar">
+  <label>年份
+    <select v-model="year">
+      <option value="">全部</option>
+      <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
+    </select>
+  </label>
+  <label>难度
+    <select v-model="difficulty">
+      <option value="">全部</option>
+      <option value="1">★ 入门</option>
+      <option value="2">★★ 进阶</option>
+      <option value="3">★★★ 综合</option>
+    </select>
+  </label>
+  <label>阶段
+    <select v-model="stage">
+      <option value="">全部</option>
+      <option v-for="s in stages" :key="s" :value="s">阶段 {{ s }}</option>
+    </select>
+  </label>
+  <button v-if="hasFilter" class="reset" @click="reset">清空筛选</button>
+  <span class="count">{{ rows.length }} 条</span>
+</div>
 
 <div class="tag-bar">
   <button :class="{ active: selected === '' }" @click="selected = ''">全部</button>
@@ -72,7 +125,48 @@ const groups = computed(() => {
   </ul>
 </div>
 
+<p v-if="!rows.length" class="empty">没有符合条件的页面，换个组合试试。</p>
+
 <style>
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 4px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+.filter-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-bar select {
+  padding: 4px 26px 4px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+}
+.filter-bar .reset {
+  padding: 3px 12px;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 999px;
+  color: var(--vp-c-brand-1);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+.filter-bar .count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.empty {
+  padding: 24px 0;
+  color: var(--vp-c-text-3);
+}
 .tag-bar {
   display: flex;
   flex-wrap: wrap;
