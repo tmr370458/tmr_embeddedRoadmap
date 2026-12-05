@@ -169,3 +169,17 @@ UBaseType_t remain = uxTaskGetStackHighWaterMark(NULL);
 2. 故意制造优先级反转，用示波器或日志证明，再用互斥量解决
 3. 移植 FreeRTOS 到一个新芯片（或换 heap 方案），能跑起来
 4. 用 SystemView 或类似工具抓一次调度时序图
+
+## 常见坑
+
+| 现象 | 根因 | 处理 |
+| --- | --- | --- |
+| 低优先级任务永不执行 | 高优先级任务死循环 | 用阻塞等待（信号量/队列/延时） |
+| 偶发死机 | 栈溢出 | 开 `configCHECK_FOR_STACK_OVERFLOW`，看 HighWaterMark |
+| 数据偶发错乱 | 共享变量没保护 | 用互斥量或临界区 |
+| 中断里调用非 FromISR API | 触发断言或崩溃 | 全部换 `xxxFromISR` |
+| 从 ISR 唤醒任务不立即切换 | 少了 `portYIELD_FROM_ISR` | 补上并检查返回值 |
+| 优先级反转导致响应变慢 | 用二值信号量保护资源 | 改用互斥量（带优先级继承） |
+| 运行一段时间变慢 | 频繁 malloc/free 产生碎片 | 用 heap_1 或静态分配 |
+| 临界区里做长操作 | 关中断太久丢中断 | 临界区只保护最小代码段 |
+| 任务创建失败 | heap 不够 | 加大 `configTOTAL_HEAP_SIZE` 或改静态创建 |

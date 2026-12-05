@@ -197,3 +197,16 @@ perf top                        # 热点
 1. 用 Buildroot 给一块板子做完整镜像，能启动、能联网
 2. 写一个字符设备驱动，通过设备树配置 GPIO，实现 LED 控制
 3. 用 `strace` 定位一个用户态程序的性能问题
+
+## 常见坑
+
+| 现象 | 根因 | 处理 |
+| --- | --- | --- |
+| 程序在板子上提示 No such file | 动态链接器路径不存在 | `readelf -l` 查 interpreter，静态编译或对齐 sysroot |
+| 交叉编译找不到头文件 | sysroot 没配 | 用工具链自带的 sysroot，别混用主机库 |
+| Buildroot 构建失败 | 版本组合不兼容 | 用官方 defconfig 起步，别一开始全开 |
+| 内核起来但没控制台 | 设备树没配串口 | 检查 chosen/stdout-path |
+| 驱动 probe 不进 | compatible 不匹配 | 设备树字符串必须和驱动完全一致 |
+| 模块加载报版本不符 | 内核与模块不是同一次编译 | 用同一个 build 目录编译模块 |
+| GPIO 申请失败 | 被别的驱动占用 | `cat /sys/kernel/debug/gpio` 查占用 |
+| 系统启动慢 | 服务太多 / 根文件系统太大 | 裁剪 busybox，关掉无用服务 |
