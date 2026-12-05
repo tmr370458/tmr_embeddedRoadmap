@@ -28,7 +28,7 @@ C 语言扎实 + 阶段 2 完成 + 基本命令行操作。
 
 ### 交叉编译为什么容易出问题
 
-在 x86 上给 ARM 编程序,涉及三套路径:
+在 x86 上给 ARM 编程序，涉及三套路径：
 
 ```
 宿主机           工具链                 目标机
@@ -36,16 +36,16 @@ x86_64   ──►  arm-linux-gnueabihf-gcc  ──►  ARM 板子
               附带 sysroot(目标机的头文件和库)
 ```
 
-最常见的错误:**编出来的程序在板子上跑不起来,提示 "No such file or directory"**。
+最常见的错误：**编出来的程序在板子上跑不起来，提示 “No such file or directory”**。
 
-这通常不是文件不存在,而是**解释器路径不存在**。用 `readelf` 查:
+这通常不是文件不存在，而是**解释器路径不存在**。用 `readelf` 查：
 
 ```bash
 readelf -l hello | grep interpreter
 # [Requesting program interpreter: /lib/ld-linux-armhf.so.3]
 ```
 
-板子上如果没有这个动态链接器,程序就起不来。解决方法:静态编译,或者确保 sysroot 和板子上的库版本一致。
+板子上如果没有这个动态链接器，程序就起不来。解决方法：静态编译，或者确保 sysroot 和板子上的库版本一致。
 
 ```bash
 arm-linux-gnueabihf-gcc -static hello.c -o hello   # 静态链接
@@ -60,11 +60,11 @@ arm-linux-gnueabihf-gcc -static hello.c -o hello   # 静态链接
 | 定制能力 | 够用 | 极强 |
 | 适合场景 | 产品单一、快速验证 | 多产品线、长期维护 |
 
-**先用 Buildroot**。它的 `make menuconfig` 和内核配置几乎一样,半小时能做出一个能启动的镜像。Yocto 的概念层(elaboratedlayer、recipe、bbappend)需要时间消化,等 Buildroot 不够用了再上。
+**先用 Buildroot**。它的 `make menuconfig` 和内核配置几乎一样，半小时能做出一个能启动的镜像。Yocto 的概念层(elaboratedlayer、recipe、bbappend)需要时间消化，等 Buildroot 不够用了再上。
 
 ### 设备树
 
-内核不再硬编码硬件信息,而是从设备树读取:
+内核不再硬编码硬件信息，而是从设备树读取：
 
 ```text
 / {
@@ -92,13 +92,13 @@ arm-linux-gnueabihf-gcc -static hello.c -o hello   # 静态链接
 };
 ```
 
-三个关键概念:
+三个关键概念：
 
-- **`compatible`** 是匹配字符串,驱动靠它找到设备
+- **`compatible`** 是匹配字符串，驱动靠它找到设备
 - **`reg`** 是 I2C 从机地址 / 寄存器地址
 - **`status = "okay"`** 才会真正启用节点
 
-调试命令:
+调试命令：
 
 ```bash
 ls /proc/device-tree/          # 看编译后的设备树
@@ -152,9 +152,9 @@ module_exit(my_exit);
 MODULE_LICENSE("GPL");
 ```
 
-**内核空间不能直接用 `memcpy` 访问用户指针**,必须用 `copy_to_user` / `copy_from_user`。这是驱动里最常见的安全问题。
+**内核空间不能直接用 `memcpy` 访问用户指针**，必须用 `copy_to_user` / `copy_from_user`。这是驱动里最常见的安全问题。
 
-### 并发:内核里的三种锁
+### 并发：内核里的三种锁
 
 | 机制 | 场景 | 能否睡眠 |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ MODULE_LICENSE("GPL");
 | 互斥量 `mutex` | 进程上下文、可能长时间等待 | 是 |
 | 信号量 `semaphore` | 计数型资源 | 是 |
 
-**中断里只能用自旋锁**,因为中断上下文不能睡眠。用了 mutex 会直接 oops。
+**中断里只能用自旋锁**，因为中断上下文不能睡眠。用了 mutex 会直接 oops。
 
 ### 调试三板斧
 
@@ -173,7 +173,7 @@ ls /sys/kernel/debug/           # debugfs
 trace-cmd record -e irq:softirq_entry
 ```
 
-用户态:
+用户态：
 
 ```bash
 strace -tt -T ./app             # 系统调用和耗时
@@ -181,7 +181,7 @@ ltrace ./app                    # 库调用
 perf top                        # 热点
 ```
 
-**`dmesg` 是嵌入式 Linux 调试的第一入口**,驱动里 `printk` 的输出都在这。
+**`dmesg` 是嵌入式 Linux 调试的第一入口**，驱动里 `printk` 的输出都在这。
 
 ## 学习材料
 

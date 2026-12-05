@@ -30,6 +30,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Lint Chinese punctuation
+        run: python3 tools/lint_punct.py
       # 项目站点部署在 https://<user>.github.io/<repo>/，需要 base；
       # 用户站点 <user>.github.io 则保持根路径。
       - name: Resolve Pages base path

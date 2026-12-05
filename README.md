@@ -59,6 +59,9 @@ docs/
   - GitHub 仓库链接改走 GitHub API 判定，避免网页端 502/限流误报。
   - 403 / 429 / 5xx 与超时记为 ⚠️「需人工确认」，不算失效；404 才算真异常。
 - `docs/.vitepress/data/changelog.mts`：首页「最近更新」的数据源，每次发内容在最前面加一条即可。
+- `python tools/fix_punct.py [--write]`：把中文句子里的半角 `, ; : ? !` 和半角括号统一成全角，跳过代码与链接。
+- `python tools/fix_quotes.py [--write]`：把中文段落里成对的 `"..."` 换成 `“...”`。
+- `python tools/lint_punct.py`：检查遗留的半角标点，CI 构建前会跑一次。
 - `tools/gen_og.py`：生成分享卡片 `docs/public/og-image.png`（1200×630）。改了站点标题或主色后重跑。
 - `SITE_URL` 环境变量：部署时由工作流注入（如 `https://<user>.github.io/<repo>/`），用于生成 `sitemap.xml` 和绝对地址的 `og:image`。本地不设则不生成 sitemap。
 - Mermaid 图由 `docs/.vitepress/theme/Mermaid.vue` 在浏览器端按需加载，不再进入主包；写 ` ```mermaid ` 代码块即可，无需额外配置。

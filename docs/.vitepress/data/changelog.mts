@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '全站中文标点统一',
+    desc: '正文里的半角逗号、冒号、问号、引号和括号统一改为全角，代码块与链接不受影响，并加入 CI 检查。',
+    url: '/start/how-to-use',
+    tag: '内容',
+  },
+  {
+    date: '2026-12-05',
     title: '首屏体积减半，标签页支持多条件筛选',
     desc: 'mermaid 改为按需加载，主包从 665KB 降到约 166KB；标签索引可同时按年份、难度、阶段过滤。',
     url: '/contest/tags',

@@ -8,7 +8,7 @@ tags: [Git, CMake, 单元测试, CI]
 
 ## 要解决的问题
 
-面试官区分"学生项目"和"能交付"的关键，往往不是技术深度，而是工程习惯：代码能不能被别人接手、问题能不能被复现。
+面试官区分“学生项目”和“能交付”的关键，往往不是技术深度，而是工程习惯：代码能不能被别人接手、问题能不能被复现。
 
 ## 前置知识
 
@@ -29,7 +29,7 @@ tags: [Git, CMake, 单元测试, CI]
 
 ### Git 提交粒度
 
-嵌入式项目的提交应该**一次一个可编译的改动**:
+嵌入式项目的提交应该**一次一个可编译的改动**：
 
 ```
 ✗  "更新代码"            ← 无信息量
@@ -38,7 +38,7 @@ tags: [Git, CMake, 单元测试, CI]
 ✓  "adc: 增加 4 通道扫描模式"
 ```
 
-分支策略对个人项目够用的简化版:
+分支策略对个人项目够用的简化版：
 
 ```
 main   ──●────●────●────●──►  始终可编译、可烧录
@@ -46,7 +46,7 @@ main   ──●────●────●────●──►  始终�
 feature    ●────●              单个功能或修复
 ```
 
-**关键习惯**:提交前一定编译一遍。历史上"提交了编译不过的代码"浪费的时间远超想象。
+**关键习惯**：提交前一定编译一遍。历史上“提交了编译不过的代码”浪费的时间远超想象。
 
 ### CMake 交叉编译
 
@@ -80,13 +80,13 @@ target_link_options(${PROJECT_NAME}.elf PRIVATE
 )
 ```
 
-`-ffunction-sections -fdata-sections` 配合 `--gc-sections` 能**删掉未使用的函数**,省 Flash 非常有效。
+`-ffunction-sections -fdata-sections` 配合 `--gc-sections` 能**删掉未使用的函数**，省 Flash 非常有效。
 
-`-Werror` 会把警告变错误。刚开始很烦,但能挡住大量低级 bug,建议新项目就用。
+`-Werror` 会把警告变错误。刚开始很烦，但能挡住大量低级 bug,建议新项目就用。
 
 ### GDB + OpenOCD 调试
 
-脱离 IDE 的调试流程:
+脱离 IDE 的调试流程：
 
 ```bash
 # 终端 1:启动 OpenOCD
@@ -101,7 +101,7 @@ arm-none-eabi-gdb build/firmware.elf
 (gdb) continue
 ```
 
-常用命令:
+常用命令：
 
 | 命令 | 作用 |
 | --- | --- |
@@ -114,12 +114,12 @@ arm-none-eabi-gdb build/firmware.elf
 
 ### 定位偶发死机
 
-标准流程:
+标准流程：
 
-1. **抓现场**:HardFault 处理函数里把 `SCB->CFSR`、`HFSR`、栈里的 PC/LR 存到不掉的 Flash
-2. **查 CFSR**:`IMPRECISERR` 通常是野指针写,`PRECISERR` 能定位到具体地址
-3. **从栈回溯**:HardFault 时异常栈帧里保存着出错时的 PC
-4. **复现**:加日志、缩短复现时间
+1. **抓现场**：HardFault 处理函数里把 `SCB->CFSR`、`HFSR`、栈里的 PC/LR 存到不掉的 Flash
+2. **查 CFSR**：`IMPRECISERR` 通常是野指针写，`PRECISERR` 能定位到具体地址
+3. **从栈回溯**：HardFault 时异常栈帧里保存着出错时的 PC
+4. **复现**：加日志、缩短复现时间
 
 ```c
 void HardFault_Handler(void)
@@ -135,11 +135,11 @@ void HardFault_Handler(void)
 }
 ```
 
-`CFSR` 的每一位都对应具体原因,查手册 RM 的"Fault 状态寄存器"章节。
+`CFSR` 的每一位都对应具体原因，查手册 RM 的“Fault 状态寄存器”章节。
 
 ### 单元测试
 
-把**纯逻辑**和**硬件操作**分离,逻辑部分才能在 PC 上测:
+把**纯逻辑**和**硬件操作**分离，逻辑部分才能在 PC 上测：
 
 ```c
 /* 依赖注入:硬件操作通过函数指针传入 */
@@ -159,7 +159,7 @@ int control_step(const hal_t *hal, int target, int current)
 }
 ```
 
-PC 上测的时候传一个假 `hal_t`,验证控制逻辑,不用上板子。
+PC 上测的时候传一个假 `hal_t`,验证控制逻辑，不用上板子。
 
 ```c
 void test_pid_saturates(void)
@@ -187,7 +187,7 @@ void test_pid_saturates(void)
   run: arm-none-eabi-size build/firmware.elf
 ```
 
-关键价值:**每次 push 都验证能编译**。固件项目的 CI 还要检查 Flash/RAM 占用有没有暴涨,防止某次提交悄悄把 RAM 撑爆。
+关键价值：**每次 push 都验证能编译**。固件项目的 CI 还要检查 Flash/RAM 占用有没有暴涨，防止某次提交悄悄把 RAM 撑爆。
 
 ## 学习材料
 
