@@ -7,7 +7,7 @@
 
 <script setup>
 import { onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vitepress'
+import { useData, useRoute } from 'vitepress'
 
 // 免注册计数器，计数存在远端 KV，跨设备一致。
 // 换命名空间即可清零：把 tmr-embedded-roadmap 改成新名字。
@@ -15,6 +15,7 @@ const NS = 'tmr-embedded-roadmap'
 const ENDPOINT = 'https://abacus.jasoncameron.dev'
 
 const route = useRoute()
+const { site: siteData } = useData()
 const site = ref('—')
 const page = ref('—')
 const visible = ref(true)
@@ -23,7 +24,12 @@ const visible = ref(true)
 const counted = new Set()
 
 function pageKey(path = route.path) {
-  const clean = path.replace(/^\/+|\/+$/g, '').replace(/[^\w-]/g, '_') || 'home'
+  // route.path 在项目站点下带 base 前缀（如 /tmr_embeddedRoadmap/），
+  // 先剥掉，否则首页会变成 page-tmr_embeddedRoadmap 而不是 page-home。
+  const base = (siteData.value.base || '/').replace(/\/+$/, '')
+  let p = path
+  if (base && base !== '' && p.startsWith(base)) p = p.slice(base.length)
+  const clean = p.replace(/^\/+|\/+$/g, '').replace(/[^\w-]/g, '_') || 'home'
   return `${NS}/page-${clean}`
 }
 

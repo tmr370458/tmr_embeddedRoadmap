@@ -48,8 +48,16 @@ https://tmr370458.github.io/tmr_embeddedRoadmap/sitemap.xml
 
 1. **发外链**：在掘金、CSDN、知乎、B 站简介、GitHub README 里放站点链接。搜索引擎靠外链发现新站，这一步比提交 sitemap 更有效。
 2. **GitHub 仓库加描述和 topic**：仓库页本身权重不低，`embedded`、`stm32`、`nuedc` 这类 topic 会带来长尾流量。
-3. **每篇页面写清 `description`**：现在多数页面只有 `title`，摘要靠正文截取，搜索结果里不好看。
+3. **每篇页面写清 `description`**：72 页已各自带一句摘要，搜索结果的标题和描述都来自这里。
 4. **别频繁改 URL**：`cleanUrls: true` 已经固定了 `/xxx` 形式，之后不要改目录名。
+
+## 已经自动做的
+
+- **IndexNow 主动推送**：每次部署后，GitHub Actions 会把 sitemap 里的全部 URL 推给 Bing / Yandex 的 IndexNow 接口。新页面通常当天就进抓取队列，不用等爬虫自己发现。
+- **逐页 canonical 与结构化数据**：每个页面都有 `<link rel="canonical">` 和 JSON-LD，避免重复内容判定，也方便搜索结果显示为技术文章。
+- **404 页 noindex**：错误页不会被收录，不占索引配额。
+
+IndexNow 的 key 文件在 `docs/public/<key>.txt`，由 CI 自动读取，不要删。
 
 ## 怎么确认收录了
 
