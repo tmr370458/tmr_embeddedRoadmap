@@ -49,11 +49,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs/.vitepress/dist
-      # 部署后主动告诉 Bing / Yandex 有新页面，比等爬虫快得多。
-      # 失败不影响发布，只是收录慢一点。
-      - name: Notify IndexNow
-        continue-on-error: true
-        run: python3 tools/indexnow_push.py "$SITE_URL"
 
   deploy:
     needs: build

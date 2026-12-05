@@ -19,10 +19,14 @@ tags: [搜索, 收录, 运营]
 
 | 平台 | 入口 | 说明 |
 | --- | --- | --- |
-| Google | [Search Console](https://search.google.com/search-console) | 添加「网址前缀」资源，验证后提交 sitemap |
-| Bing | [Bing Webmaster](https://www.bing.com/webmasters) | 提交 sitemap 后通常几天内开始收录 |
+| Google | [Search Console](https://search.google.com/search-console) | 添加「网址前缀」资源，验证后提交 sitemap；Google 收录最快 |
+| Bing | [Bing Webmaster](https://www.bing.com/webmasters) | 提交 sitemap 后通常几天内开始收录；可顺手导入 Google Search Console 的数据 |
 | 百度 | [百度搜索资源平台](https://ziyuan.baidu.com/) | 国内访问主要靠它；GitHub Pages 在国内偶尔慢，收录会滞后 |
 | 360 / 搜狗 | 各自站长平台 | 可选，收益不大 |
+
+**验证方式**：三个平台都选「HTML 标签」或「网址前缀」最省事。Bing 可以直接用 Google Search Console 的账号导入站点，省掉验证步骤。
+
+**提交优先级**：Google → Bing → 百度。GitHub Pages 的 IP 在国内不稳定，百度抓取会明显慢于前两家。
 
 提交时填的 sitemap 地址是：
 
@@ -53,11 +57,22 @@ https://tmr370458.github.io/tmr_embeddedRoadmap/sitemap.xml
 
 ## 已经自动做的
 
-- **IndexNow 主动推送**：每次部署后，GitHub Actions 会把 sitemap 里的全部 URL 推给 Bing / Yandex 的 IndexNow 接口。新页面通常当天就进抓取队列，不用等爬虫自己发现。
 - **逐页 canonical 与结构化数据**：每个页面都有 `<link rel="canonical">` 和 JSON-LD，避免重复内容判定，也方便搜索结果显示为技术文章。
 - **404 页 noindex**：错误页不会被收录，不占索引配额。
+- **sitemap 全量覆盖**：71 个页面全部声明在 `sitemap.xml`，`robots.txt` 指向它。
+- **访问统计已上线**：首页页脚显示「本站访问 / 本页阅读」，用 abacus 免费接口，不需要注册。
 
-IndexNow 的 key 文件在 `docs/public/<key>.txt`，由 CI 自动读取，不要删。
+## IndexNow 为什么用不了
+
+IndexNow 要求 key 文件放在**域名根目录**（`https://tmr370458.github.io/<key>.txt`）。本站是 GitHub Pages 的项目站点，根目录只能放 `tmr370458.github.io` 那个仓库的内容，而本仓库挂在 `/tmr_embeddedRoadmap/` 子路径下，接口会报 `UserForbiddedToAccessSite`。
+
+想启用 IndexNow 只有三条路：
+
+1. 建一个 `tmr370458.github.io` 仓库放 key 文件（根站内容会被这个仓库接管，需谨慎）
+2. 换自定义域名，key 放域名根目录
+3. 放弃 IndexNow，靠 Bing / Google 站长平台提交 sitemap
+
+当前选择第 3 条。
 
 ## 怎么确认收录了
 
