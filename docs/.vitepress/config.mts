@@ -3,6 +3,14 @@ import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const rawBase = process.env.DOCS_BASE || '/'
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
+// 部署时由工作流传入真实站点地址；本地不设则不生成 sitemap。
+const siteUrl = process.env.SITE_URL || ''
+// sitemap 用相对 URL 解析，hostname 必须带上子路径，否则项目站点会丢 /repo/ 前缀。
+const hostname = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`
+
+// 社交平台抓取图片要求绝对 URL，本地预览时才退回相对路径。
+const ogImagePath = `${base}og-image.png`
+const ogImage = siteUrl ? new URL(ogImagePath, siteUrl).toString() : ogImagePath
 
 export default withMermaid(
   defineConfig({
@@ -15,7 +23,34 @@ export default withMermaid(
       ['meta', { name: 'theme-color', content: '#0e7490' }],
       ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
       ['link', { rel: 'apple-touch-icon', href: `${base}logo.svg` }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:site_name', content: '嵌入式全栈路线图' }],
+      ['meta', { property: 'og:title', content: '嵌入式全栈路线图' }],
+      [
+        'meta',
+        {
+          property: 'og:description',
+          content: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛控制类专题的整合式学习路径',
+        },
+      ],
+      ['meta', { property: 'og:image', content: ogImage }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ['meta', { name: 'twitter:title', content: '嵌入式全栈路线图' }],
+      [
+        'meta',
+        {
+          name: 'twitter:description',
+          content: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛控制类专题的整合式学习路径',
+        },
+      ],
+      ['meta', { name: 'twitter:image', content: ogImage }],
     ],
+    sitemap: hostname
+      ? {
+          hostname,
+          transformItems: (items) => items.filter((item) => !item.url.startsWith('404')),
+        }
+      : undefined,
     cleanUrls: true,
     lastUpdated: true,
     markdown: {

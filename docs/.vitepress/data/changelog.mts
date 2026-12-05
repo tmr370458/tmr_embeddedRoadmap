@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '新增站点 404、sitemap 与分享卡片',
+    desc: '搜索收录更完整，微信 / X 分享能看到标题图和简介，「更新于」时间也修正为真实提交时间。',
+    url: '/',
+    tag: '站点',
+  },
+  {
+    date: '2026-12-05',
     title: '资源库改为可筛选列表',
     desc: '36 条资源按语言、类型、阶段、难度四维过滤，附难度徽章。',
     url: '/resources/',

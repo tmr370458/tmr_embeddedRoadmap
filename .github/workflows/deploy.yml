@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # VitePress 的「更新于」依赖完整 git 历史；浅克隆会让全站显示同一个日期。
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 11
@@ -33,8 +36,10 @@ jobs:
         run: |
           if [[ "${{ github.event.repository.name }}" == *.github.io ]]; then
             echo "DOCS_BASE=/" >> "$GITHUB_ENV"
+            echo "SITE_URL=https://${{ github.repository_owner }}.github.io/" >> "$GITHUB_ENV"
           else
             echo "DOCS_BASE=/${{ github.event.repository.name }}/" >> "$GITHUB_ENV"
+            echo "SITE_URL=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" >> "$GITHUB_ENV"
           fi
       - run: pnpm build
       - uses: actions/configure-pages@v5
