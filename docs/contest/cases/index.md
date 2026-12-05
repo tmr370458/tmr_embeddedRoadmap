@@ -1,5 +1,6 @@
 ---
 title: 开源案例 · 按年份
+description: "每年一页，统一结构：题目 → 方案 → 核心代码 → 注释要点 → 自测。"
 type: index
 tags: [案例]
 ---

@@ -1,5 +1,6 @@
 ---
 title: 工程化能力
+description: "面试官区分“学生项目”和“能交付”的关键，往往不是技术深度，而是工程习惯：代码能不能被别人接手、问题能不能被复现。"
 type: knowledge
 stage: 3
 tags: [Git, CMake, 单元测试, CI]

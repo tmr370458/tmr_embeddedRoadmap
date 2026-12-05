@@ -11,6 +11,70 @@ const hostname = siteUrl ? (siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`) : '
 const ogImagePath = `${base}og-image.png`
 const ogImage = siteUrl ? new URL(ogImagePath, siteUrl).toString() : ogImagePath
 
+// 每页用 frontmatter.description 覆盖站点级描述；缺省时退回站点介绍。
+// 同时把 og:url / canonical 指到当前页，避免分享出去全是首页信息。
+const SITE_NAME = '嵌入式全栈路线图'
+const SITE_DESC = '从 51 单片机到嵌入式岗位要求，含电子设计竞赛专题的整合式学习路径'
+
+const siteBase = siteUrl ? (siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`) : ''
+
+const transformHead = ({ pageData, siteData }) => {
+  const fm = pageData.frontmatter || {}
+  const title = pageData.title || siteData.title
+  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`
+  const desc = fm.description || SITE_DESC
+  // cleanUrls 下真实地址没有 .md；index 页保留目录形式。
+  const path = pageData.relativePath
+    .replace(/\.md$/, '')
+    .replace(/(^|\/)index$/, '$1')
+  // siteBase 已带 /repo/ 前缀，直接拼接最稳，避免 new URL 把子路径吃掉。
+  const url = siteBase ? `${siteBase}${path}` : ''
+
+  const tags = [
+    ['meta', { name: 'description', content: desc }],
+    [
+      'meta',
+      {
+        name: 'robots',
+        content:
+          pageData.isNotFound || pageData.relativePath === '404.md'
+            ? 'noindex'
+            : 'index,follow',
+      },
+    ],
+    ['meta', { property: 'og:title', content: fullTitle }],
+    ['meta', { property: 'og:description', content: desc }],
+    ['meta', { name: 'twitter:title', content: fullTitle }],
+    ['meta', { name: 'twitter:description', content: desc }],
+  ]
+  if (pageData.isNotFound || pageData.relativePath === '404.md') {
+    return tags
+  }
+  if (url) {
+    tags.push(['meta', { property: 'og:url', content: url }])
+    tags.push(['link', { rel: 'canonical', href: url }])
+    tags.push([
+      'script',
+      { type: 'application/ld+json' },
+      JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': fm.type === 'case' ? 'TechArticle' : 'Article',
+        headline: title,
+        description: desc,
+        inLanguage: 'zh-CN',
+        url,
+        isPartOf: {
+          '@type': 'WebSite',
+          name: SITE_NAME,
+          url: siteBase,
+        },
+        ...(fm.tags ? { keywords: [].concat(fm.tags).join(',') } : {}),
+      }),
+    ])
+  }
+  return tags
+}
+
 const mermaidFence = (md) => {
   const fallback = md.renderer.rules.fence
   md.renderer.rules.fence = (tokens, idx, options, env, self) => {
@@ -33,31 +97,17 @@ export default defineConfig({
   description: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛专题的整合式学习路径',
   // GitHub Pages 项目站点部署时由工作流传入 /repo/，本地与用户站点保持 /
   base,
+  transformHead,
   head: [
     ['meta', { name: 'theme-color', content: '#0e7490' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
     ['link', { rel: 'apple-touch-icon', href: `${base}logo.svg` }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: '嵌入式全栈路线图' }],
-    ['meta', { property: 'og:title', content: '嵌入式全栈路线图' }],
-    [
-      'meta',
-      {
-        property: 'og:description',
-        content: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛控制类专题的整合式学习路径',
-      },
-    ],
     ['meta', { property: 'og:image', content: ogImage }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: '嵌入式全栈路线图' }],
-    [
-      'meta',
-      {
-        name: 'twitter:description',
-        content: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛控制类专题的整合式学习路径',
-      },
-    ],
     ['meta', { name: 'twitter:image', content: ogImage }],
+    ['meta', { name: 'author', content: 'TMR' }],
   ],
   sitemap: hostname
     ? {
@@ -107,7 +157,7 @@ export default defineConfig({
             { text: '这套资料是什么', link: '/start/' },
             { text: '怎么用', link: '/start/how-to-use' },
             { text: '环境准备', link: '/start/setup' },
-              { text: '让搜索引擎收录', link: '/start/how-to-be-indexed' },
+            { text: '让搜索引擎收录', link: '/start/how-to-be-indexed' },
           ],
         },
       ],
@@ -182,9 +232,9 @@ export default defineConfig({
               items: [
                 { text: '索引', link: '/contest/cases/' },
                 { text: '2015 风力摆', link: '/contest/cases/2015' },
-                  { text: '2016 循迹小车', link: '/contest/cases/2016' },
+                { text: '2016 循迹小车', link: '/contest/cases/2016' },
                 { text: '2017 滚球', link: '/contest/cases/2017' },
-                  { text: '2018 无线充电', link: '/contest/cases/2018' },
+                { text: '2018 无线充电', link: '/contest/cases/2018' },
                 { text: '2019 巡线 / 电磁炮', link: '/contest/cases/2019' },
                 { text: '2020 省赛坡道小车', link: '/contest/cases/2020' },
                 { text: '2021 送药小车', link: '/contest/cases/2021' },

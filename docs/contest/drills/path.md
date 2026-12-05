@@ -1,5 +1,6 @@
 ---
 title: 定轨迹
+description: "轨迹题考的是串级 + 状态机 + 误差不累积。下面五道题按难度递增。"
 type: drill
 level: 进阶
 tags: [轨迹, 路径]

@@ -1,5 +1,6 @@
 ---
 title: 怎么让搜索引擎收录
+description: "站点是静态页面，能不能被搜到，只取决于三件事：能被爬、有 sitemap、有外链。前两件已经配好，剩下的是提交和等待。"
 type: guide
 stage: 0
 tags: [搜索, 收录, 运营]

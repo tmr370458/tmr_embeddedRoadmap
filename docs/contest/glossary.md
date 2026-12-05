@@ -1,5 +1,6 @@
 ---
 title: 术语表
+description: "控制类常用术语表：按第一次听到会懵的顺序排，每条一句话解释，附对应页面链接。"
 type: reference
 tags: [术语]
 ---

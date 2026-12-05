@@ -1,5 +1,6 @@
 ---
 title: 3. IMU 姿态
+description: "MPU6050 原始数据读取、零漂校准、互补滤波与姿态解算，含振动与温漂处理。"
 type: module
 tags: [IMU, 姿态, 滤波]
 ---

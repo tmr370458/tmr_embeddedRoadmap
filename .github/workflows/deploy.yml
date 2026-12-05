@@ -30,6 +30,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Lint Chinese punctuation
         run: python3 tools/lint_punct.py
+      # 断链、侧边栏孤儿入口、缺 description 都在这里拦下，别等线上才 404。
+      - name: Check docs structure
+        run: python3 tools/check_docs.py
       # 项目站点部署在 https://<user>.github.io/<repo>/，需要 base；
       # 用户站点 <user>.github.io 则保持根路径。
       - name: Resolve Pages base path

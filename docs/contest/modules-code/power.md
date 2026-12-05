@@ -1,5 +1,6 @@
 ---
 title: 15. 电源与 ADC
+description: "电源与 ADC：电压检测、低压保护、电流保护与上电时序，防止最后十分钟复位翻车。"
 type: module
 tags: [电源, ADC, 保护]
 ---

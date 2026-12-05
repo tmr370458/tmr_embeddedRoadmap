@@ -1,5 +1,6 @@
 ---
 title: 13. Python 上位机最小工程
+description: "Python 上位机最小工程：实时波形、参数下发、CSV 记录，20 分钟内跑通调参回路。"
 type: module
 tags: [上位机, Python]
 ---

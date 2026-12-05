@@ -1,5 +1,6 @@
 ---
 title: 必会清单
+description: "控制类必会清单：按能力域划分，赛前逐项打勾，没打勾的就是你的风险点。"
 type: checklist
 tags: [自查, 能力]
 ---

@@ -1,5 +1,6 @@
 ---
 title: 9. 通信与调试
+description: "调参效率的差距，几乎全在这一页。先打通波形，再谈调 PID。"
 type: module
 tags: [调试, 串口, 波形]
 ---

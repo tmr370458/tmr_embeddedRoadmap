@@ -62,6 +62,8 @@ docs/
 - `python tools/fix_punct.py [--write]`：把中文句子里的半角 `, ; : ? !` 和半角括号统一成全角，跳过代码与链接。
 - `python tools/fix_quotes.py [--write]`：把中文段落里成对的 `"..."` 换成 `“...”`。
 - `python tools/lint_punct.py`：检查遗留的半角标点，CI 构建前会跑一次。
+- `python tools/check_docs.py`：检查内部断链、侧边栏里没有对应页面的入口、以及缺少 `description` 的页面，CI 构建前会跑一次。
+- 每页的 `description` 写在 frontmatter 里，会被 `config.mts` 的 `transformHead` 注入成 `meta description`、`og:*`、`twitter:*`、`canonical` 和 JSON-LD；没有写则退回站点级简介。新增页面记得补一句 60–80 字的摘要。
 - `tools/gen_og.py`：生成分享卡片 `docs/public/og-image.png`（1200×630）。改了站点标题或主色后重跑。
 - `SITE_URL` 环境变量：部署时由工作流注入（如 `https://<user>.github.io/<repo>/`），用于生成 `sitemap.xml` 和绝对地址的 `og:image`。本地不设则不生成 sitemap。
 - Mermaid 图由 `docs/.vitepress/theme/Mermaid.vue` 在浏览器端按需加载，不再进入主包；写 ` ```mermaid ` 代码块即可，无需额外配置。

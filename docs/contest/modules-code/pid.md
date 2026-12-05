@@ -1,5 +1,6 @@
 ---
 title: 10. PID 专题
+description: "PID 专题：位置式与增量式、微分先行、抗积分饱和、串级整定顺序与参数记录表，附最小验证方法。"
 type: module
 tags: [PID, 整定]
 ---

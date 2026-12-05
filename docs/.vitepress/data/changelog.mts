@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '全站补页面描述，分享卡片与搜索摘要按页生成',
+    desc: '72 页各有一句独立 description，og:title / og:description / canonical / 结构化数据都指向当前页，404 标记 noindex；新增断链与孤儿入口检查（tools/check_docs.py）并接入 CI。另补 2019 案例的自测与延伸阅读。',
+    url: '/start/how-to-be-indexed',
+    tag: '站点',
+  },
+  {
+    date: '2026-12-05',
     title: '补 2016 / 2018 省赛案例，真题精讲增至 18 道',
     desc: '新增自动循迹小车与无线充电小车两个完整案例页，另补 2011 帆板、2011 自由摆平板、2013 四旋翼、2017 视觉跟踪四道精讲。',
     url: '/contest/cases/2018',

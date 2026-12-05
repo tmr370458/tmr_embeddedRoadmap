@@ -1,5 +1,6 @@
 ---
 title: 常见问题
+description: "零基础能不能直接做控制类、要准备多久、买什么板子、四天三夜怎么分配时间，这些高频问题一次讲清。"
 type: reference
 tags: [FAQ]
 ---

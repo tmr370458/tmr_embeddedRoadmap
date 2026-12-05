@@ -1,5 +1,6 @@
 ---
 title: 4. 循迹
+description: "红外与灰度循迹、偏差归一化、循迹 PID、弯道降速和丢线恢复。"
 type: module
 tags: [循迹, 灰度, 电磁]
 ---

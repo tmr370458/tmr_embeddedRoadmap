@@ -1,5 +1,6 @@
 ---
 title: 定速与定点
+description: "从开环占空比曲线到速度环、位置环，练到小车能定速巡航、定点停车并保持重复精度。"
 type: drill
 level: 基础
 tags: [定速, 定点]

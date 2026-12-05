@@ -1,5 +1,6 @@
 ---
 title: 嵌入式 Linux
+description: "不是所有嵌入式岗位都需要，但会 Linux 的 MCU 工程师溢价明显。这一阶段可以作为可选项，按目标岗位决定投入。"
 type: knowledge
 stage: 3
 tags: [Linux, 设备树, 驱动]

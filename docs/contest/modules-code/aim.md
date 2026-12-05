@@ -1,5 +1,6 @@
 ---
 title: 6. 瞄准与追踪
+description: "二维云台的像素偏差到角度映射、开环标定表与闭环修正，含激光落点校准。"
 type: module
 tags: [云台, PID, 视觉]
 ---

@@ -1,5 +1,6 @@
 ---
 title: RTOS
+description: "从“裸机 while(1)”到“多任务”，是嵌入式工程师的一次质变。会调 API 不算会 RTOS，要理解调度器怎么选任务、临界区为什么不能乱用。"
 type: knowledge
 stage: 2
 tags: [RTOS, 调度, 同步]

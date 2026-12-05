@@ -1,5 +1,6 @@
 ---
 title: 训练记录模板
+description: "复制下面的表格到你的笔记里，每天填。攒够 20 条，你就有了自己的参数库。"
 type: reference
 tags: [记录, 复盘]
 ---

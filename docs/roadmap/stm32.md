@@ -1,5 +1,6 @@
 ---
 title: STM32 外设
+description: "STM32 是绝大多数嵌入式岗位的实际工作平台。这一阶段的目标不是“会用 HAL 库”，而是能对着参考手册把任何一个外设配起来。"
 type: knowledge
 stage: 1
 tags: [STM32, 外设, DMA, 中断]

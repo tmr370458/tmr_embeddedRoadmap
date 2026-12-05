@@ -1,5 +1,6 @@
 ---
 title: 14. 按键与 OLED 菜单
+description: "按键与 OLED 菜单：消抖、手势识别、多级菜单与参数在线编辑，避免现场改参数还要重新烧录。"
 type: module
 tags: [按键, OLED, 菜单]
 ---

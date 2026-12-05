@@ -1,5 +1,6 @@
 ---
 title: 感知层
+description: "每个传感器只回答三个问题：量程够不够、噪声多大、符号对不对。"
 type: knowledge
 tags: [感知, 传感器]
 ---

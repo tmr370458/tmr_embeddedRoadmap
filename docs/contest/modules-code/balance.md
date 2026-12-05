@@ -1,5 +1,6 @@
 ---
 title: 7. 平衡控制
+description: "倒立摆与平衡车的直立环、速度环、串级整定和起立流程，先定极性再调参。"
 type: module
 tags: [平衡, 串级PID]
 ---

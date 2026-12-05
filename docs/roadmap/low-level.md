@@ -1,5 +1,6 @@
 ---
 title: 底层机制
+description: "这是区分“会用”和“懂”的分水岭。能讲清启动流程、链接脚本、Bootloader 的人，在面试里通常直接被归到“可以培养”那一档。"
 type: knowledge
 stage: 2
 tags: [启动流程, 链接脚本, Bootloader]

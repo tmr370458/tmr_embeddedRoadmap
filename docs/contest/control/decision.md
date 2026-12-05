@@ -1,5 +1,6 @@
 ---
 title: 决策层
+description: "决策层做三件事：把误差变成控制量（PID）、把流程变成状态（状态机）、把目标变成路径（规划）。"
 type: knowledge
 tags: [决策, PID, 状态机]
 ---

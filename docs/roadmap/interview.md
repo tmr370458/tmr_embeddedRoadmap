@@ -1,5 +1,6 @@
 ---
 title: 岗位与面试
+description: "把学习成果翻译成“招聘方听得懂的语言”。这一章按 JD 反推知识点，并给出项目包装和答题框架。"
 type: guide
 stage: 3
 tags: [面试, 岗位]

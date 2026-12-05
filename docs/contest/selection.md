@@ -1,5 +1,6 @@
 ---
 title: 器件选型对比
+description: "模块清单 回答“囤什么”，这一页回答“为什么选它、什么情况下别选它”。"
 type: reference
 tags: [选型, 电源, 主控]
 ---

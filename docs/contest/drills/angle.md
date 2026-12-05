@@ -1,5 +1,6 @@
 ---
 title: 定角与定姿
+description: "从舵机脉宽标定到 IMU 姿态闭环，练到能稳定把云台指向固定角度并保持。"
 type: drill
 level: 基础
 tags: [定角, 云台]

@@ -1,5 +1,6 @@
 ---
 title: 通信协议
+description: "协议是嵌入式岗位面试的高频区，也是现场调试最容易卡住的地方。目标不是背时序图，而是能用逻辑分析仪定位问题。"
 type: knowledge
 stage: 2
 tags: [UART, I2C, SPI, CAN]

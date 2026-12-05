@@ -1,5 +1,6 @@
 ---
 title: C 语言
+description: "嵌入式的 C 和“考试里的 C”不是一回事。这里不需要你刷算法题，但必须彻底搞懂四件事：指针、结构体、位运算、内存布局。"
 type: knowledge
 stage: 0
 tags: [C语言, 指针, 内存]
