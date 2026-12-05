@@ -38,7 +38,7 @@ features:
   <a class="entry-card" href="contest/problems">
     <span class="entry-num">02</span>
     <span class="entry-title">真题库</span>
-    <span class="entry-desc">2001–2025 + 14 道精讲</span>
+    <span class="entry-desc">2001–2025 + 18 道精讲</span>
   </a>
   <a class="entry-card" href="contest/cases/">
     <span class="entry-num">03</span>

@@ -182,7 +182,9 @@ export default defineConfig({
               items: [
                 { text: '索引', link: '/contest/cases/' },
                 { text: '2015 风力摆', link: '/contest/cases/2015' },
+                  { text: '2016 循迹小车', link: '/contest/cases/2016' },
                 { text: '2017 滚球', link: '/contest/cases/2017' },
+                  { text: '2018 无线充电', link: '/contest/cases/2018' },
                 { text: '2019 巡线 / 电磁炮', link: '/contest/cases/2019' },
                 { text: '2020 省赛坡道小车', link: '/contest/cases/2020' },
                 { text: '2021 送药小车', link: '/contest/cases/2021' },

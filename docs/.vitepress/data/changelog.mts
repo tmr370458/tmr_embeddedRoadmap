@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '补 2016 / 2018 省赛案例，真题精讲增至 18 道',
+    desc: '新增自动循迹小车与无线充电小车两个完整案例页，另补 2011 帆板、2011 自由摆平板、2013 四旋翼、2017 视觉跟踪四道精讲。',
+    url: '/contest/cases/2018',
+    tag: '电赛',
+  },
+  {
+    date: '2026-12-05',
     title: '首页底部加访问统计',
     desc: '显示本站访问量与本页阅读量，同一次打开只计一次；另补 robots.txt 和搜索引擎收录指南。',
     url: '/start/how-to-be-indexed',
