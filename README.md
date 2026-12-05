@@ -52,6 +52,14 @@ docs/
 
 资源标记：🟢 入门 / 🟡 进阶 / 🔴 硬核 / 🎬 视频 / 📕 书 / ⚠️ 有过时内容。
 
+## 维护脚本
+
+- `pnpm check:links`：扫描 `docs/**/*.md` 里的全部外链并检测可达性。
+  - 可加参数缩小范围，如 `node tools/check_links.mjs contest`。
+  - GitHub 仓库链接改走 GitHub API 判定，避免网页端 502/限流误报。
+  - 403 / 429 / 5xx 与超时记为 ⚠️「需人工确认」，不算失效；404 才算真异常。
+- `docs/.vitepress/data/changelog.mts`：首页「最近更新」的数据源，每次发内容在最前面加一条即可。
+
 ## 部署
 
 静态站点，产物在 `docs/.vitepress/dist`，任意平台可托管。

@@ -67,6 +67,25 @@ features:
   </a>
 </div>
 
+## 最近更新
+
+<script setup>
+import { changelog } from './.vitepress/data/changelog.mts'
+
+const latest = changelog.slice(0, 6)
+</script>
+
+<div class="update-list">
+  <a v-for="item in latest" :key="item.date + item.title" class="update-item" :href="item.url">
+    <span class="update-date">{{ item.date }}</span>
+    <span class="update-body">
+      <span class="update-title">{{ item.title }}</span>
+      <span class="update-desc">{{ item.desc }}</span>
+    </span>
+    <span v-if="item.tag" class="update-tag">{{ item.tag }}</span>
+  </a>
+</div>
+
 ## 这套资料解决什么问题
 
 网上嵌入式资料不缺，缺的是**顺序**和**停止条件**。常见困境：

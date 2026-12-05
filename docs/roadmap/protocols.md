@@ -143,7 +143,7 @@ CRC 是**低字节在前**,和大多数协议相反,容易搞错。
 | --- | --- | --- |
 | 《I2C-bus specification》NXP | 🔴 | 短，读完对 I2C 再无神秘感 |
 | [Bootlin · 内核中的 I2C/SPI 子系统](https://bootlin.com/docs/) | 🔴 | 从驱动视角看协议 |
-| [Total Phase · 协议教程](https://www.totalphase.com/support/articles/) | 🟡 | 时序图清晰，适合对照 |
+| [Total Phase · 协议教程](https://www.totalphase.com/support/) | 🟡 | 时序图清晰，适合对照 |
 | 逻辑分析仪 + 实际波形 | 🛠 | 最重要的一条，必须动手 |
 
 ## 验收项目

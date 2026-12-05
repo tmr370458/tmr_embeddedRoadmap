@@ -1,0 +1,53 @@
+export interface ChangelogItem {
+  date: string
+  title: string
+  desc: string
+  url: string
+  tag?: string
+}
+
+// 手工维护：每次合并或发布内容时在最前面加一条即可。
+export const changelog: ChangelogItem[] = [
+  {
+    date: '2026-12-05',
+    title: '资源库改为可筛选列表',
+    desc: '36 条资源按语言、类型、阶段、难度四维过滤，附难度徽章。',
+    url: '/resources/',
+    tag: '资源',
+  },
+  {
+    date: '2026-12-05',
+    title: '路线图补「常见坑」表',
+    desc: '10 个知识页加入现象 / 根因 / 处理三列，覆盖点灯、串口、RTOS、Linux 等高发问题。',
+    url: '/roadmap/',
+    tag: '路线图',
+  },
+  {
+    date: '2026-12-05',
+    title: '新增调试排错与综合项目页',
+    desc: 'HardFault 与 CFSR 解读、GDB、map 文件、栈溢出，以及三个递进项目。',
+    url: '/roadmap/debug',
+    tag: '路线图',
+  },
+  {
+    date: '2026-12-03',
+    title: '控制类代码模块扩到 15 组',
+    desc: '新增 PID、滤波、串口帧协议、上位机、OLED 菜单、电源与 ADC。',
+    url: '/contest/modules-code/',
+    tag: '电赛',
+  },
+  {
+    date: '2026-12-03',
+    title: '真题库补到 2001–2025',
+    desc: '14 道精讲，含 2025 国赛控制类与省赛题目入口。',
+    url: '/contest/problems',
+    tag: '电赛',
+  },
+  {
+    date: '2026-12-03',
+    title: '案例库 10 页全部完成',
+    desc: '2015–2025 按年份整理，每页含机械、标定、控制架构与踩坑。',
+    url: '/contest/cases/',
+    tag: '电赛',
+  },
+]
