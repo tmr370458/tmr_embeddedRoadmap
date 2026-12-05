@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-05',
+    title: '关键页面补原理图',
+    desc: 'PID 闭环与串级、串口接收状态机、互补滤波、电机链路、内存布局等 6 张图，跟随深浅色主题自动变色。',
+    url: '/contest/modules-code/pid',
+    tag: '内容',
+  },
+  {
+    date: '2026-12-05',
     title: '全站中文标点统一',
     desc: '正文里的半角逗号、冒号、问号、引号和括号统一改为全角，代码块与链接不受影响，并加入 CI 检查。',
     url: '/start/how-to-use',

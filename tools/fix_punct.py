@@ -31,6 +31,8 @@ MAP = {",": "，", ";": "；", ":": "：", "?": "？", "!": "！"}
 
 # 括号内是中文的半角括号，如 (国赛) → （国赛）
 PAREN = re.compile(r"\(([^()\n]*)\)")
+# 中文句子里夹在英文/数字之间的逗号、分号，如 "APB1 36MHz,APB2 72MHz"
+RULE_INLINE = re.compile(r"([A-Za-z0-9)])([,;])(?=[A-Za-z0-9(])")
 
 
 def fix_parens(line: str) -> str:
@@ -60,6 +62,8 @@ def fix_line(line: str) -> str:
     line = RULE.sub(lambda m: m.group(1) + MAP[m.group(2)], line)
     line = RULE_BOLD_NEXT.sub(lambda m: MAP[m.group(1)] + m.group(2), line)
     line = BOLD_TAIL.sub(lambda m: m.group(1) + MAP[m.group(2)], line)
+    if re.search(rf"[{CJK}]", line):
+        line = RULE_INLINE.sub(lambda m: m.group(1) + MAP[m.group(2)], line)
     line = fix_parens(line)
     # 括号转全角后，紧跟的半角标点也要一起转
     line = RULE.sub(lambda m: m.group(1) + MAP[m.group(2)], line)

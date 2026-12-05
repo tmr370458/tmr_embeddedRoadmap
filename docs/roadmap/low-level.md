@@ -41,6 +41,44 @@ tags: [启动流程, 链接脚本, Bootloader]
 
 这是面试必问，也是理解一切的前提。以 Cortex-M 为例：
 
+<svg class="fig" viewBox="0 0 720 300" role="img" aria-label="Flash 与 RAM 的内存布局">
+  <defs>
+    <marker id="low-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="0" y="14" font-size="13" class="muted">链接脚本把固件切成几块，运行时 .data 要从 Flash 搬到 RAM</text>
+  <text x="95" y="46" font-size="13" text-anchor="middle" class="accent">Flash（掉电不丢）</text>
+  <rect x="20" y="58" width="150" height="50" class="box"/>
+  <text x="95" y="79" font-size="12" text-anchor="middle">中断向量表</text>
+  <text x="95" y="96" font-size="10" class="muted" text-anchor="middle">初始 MSP + Reset</text>
+  <rect x="20" y="108" width="150" height="44" class="box"/>
+  <text x="95" y="135" font-size="12" text-anchor="middle">.text 代码</text>
+  <rect x="20" y="152" width="150" height="44" class="box"/>
+  <text x="95" y="179" font-size="12" text-anchor="middle">.rodata 常量</text>
+  <rect x="20" y="196" width="150" height="44" class="box"/>
+  <text x="95" y="223" font-size="12" text-anchor="middle">.data 初值副本</text>
+  <text x="95" y="256" font-size="10" class="muted" text-anchor="middle">_sidata</text>
+  <text x="430" y="46" font-size="13" text-anchor="middle" class="accent">SRAM（掉电即丢）</text>
+  <rect x="330" y="58" width="200" height="44" class="box"/>
+  <text x="430" y="85" font-size="12" text-anchor="middle">.data 运行时变量</text>
+  <rect x="330" y="102" width="200" height="44" class="box"/>
+  <text x="430" y="129" font-size="12" text-anchor="middle">.bss 未初始化变量</text>
+  <rect x="330" y="146" width="200" height="44" class="box"/>
+  <text x="430" y="166" font-size="12" text-anchor="middle">堆 Heap</text>
+  <text x="430" y="182" font-size="10" class="muted" text-anchor="middle">向上长 ↑</text>
+  <rect x="330" y="196" width="200" height="56" class="box"/>
+  <text x="430" y="218" font-size="12" text-anchor="middle">栈 Stack</text>
+  <text x="430" y="236" font-size="10" class="muted" text-anchor="middle">向下长 ↓（栈顶在最高地址）</text>
+  <path d="M170 218 H330" class="dash" marker-end="url(#low-arrow)"/>
+  <text x="250" y="238" font-size="10" class="muted" text-anchor="middle">启动时拷贝</text>
+  <path d="M170 80 H330" class="dash"/>
+  <text x="250" y="72" font-size="10" class="muted" text-anchor="middle">CPU 直接取指</text>
+  <text x="430" y="282" font-size="11" class="muted" text-anchor="middle">堆和栈相向增长，相撞就是栈溢出 —— 最常见的 HardFault 来源</text>
+</svg>
+
+<p class="fig-caption">图 1 · 看懂这张图，启动流程、map 文件、栈溢出就都能串起来</p>
+
 ```
 上电/复位
    │

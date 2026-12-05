@@ -5,7 +5,7 @@ const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
 // 部署时由工作流传入真实站点地址；本地不设则不生成 sitemap。
 const siteUrl = process.env.SITE_URL || ''
 // sitemap 用相对 URL 解析，hostname 必须带上子路径，否则项目站点会丢 /repo/ 前缀。
-const hostname = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`
+const hostname = siteUrl ? (siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`) : ''
 
 // 社交平台抓取图片要求绝对 URL，本地预览时才退回相对路径。
 const ogImagePath = `${base}og-image.png`
@@ -16,6 +16,10 @@ const mermaidFence = (md) => {
   md.renderer.rules.fence = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
     if (token.info.trim() === 'mermaid') {
+      const graph = encodeURIComponent(token.content)
+      return `<Mermaid graph="${graph}" />\n`
+    }
+    if (token.info.trim() === 'mmd') {
       const graph = encodeURIComponent(token.content)
       return `<Mermaid graph="${graph}" />\n`
     }
@@ -79,6 +83,14 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    editLink: {
+      pattern: 'https://github.com/tmr370458/tmr_embeddedRoadmap/edit/master/docs/:path',
+      text: '在 GitHub 上编辑此页',
+    },
+    lastUpdated: {
+      text: '更新于',
+      formatOptions: { dateStyle: 'short', timeStyle: 'short' },
+    },
     logo: '/logo.svg',
     outline: { level: [2, 3], label: '本页目录' },
     nav: [
@@ -262,9 +274,5 @@ export default defineConfig({
     darkModeSwitchLabel: '主题',
     sidebarMenuLabel: '目录',
     returnToTopLabel: '回到顶部',
-    lastUpdated: {
-      text: '更新于',
-      formatOptions: { dateStyle: 'short', timeStyle: 'short' },
-    },
   },
 });

@@ -176,7 +176,7 @@ SCB_CleanInvalidateDCache_by_Addr(buf, len);
 4. 调 `__libc_init_array` 跑构造函数
 5. 进 main
 
-再加一句“`.data` 的初值存在 Flash,Bootloader 跳转时要保证这段没被破坏”，深度就够了。
+再加一句“`.data` 的初值存在 Flash，Bootloader 跳转时要保证这段没被破坏”，深度就够了。
 
 ### 项目怎么讲
 

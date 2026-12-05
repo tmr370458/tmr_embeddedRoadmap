@@ -49,7 +49,7 @@ HSE 8MHz ──► PLL(×9) ──► SYSCLK 72MHz
 
 F103 的关键限制：
 
-- APB1 最高 36MHz,APB2 最高 72MHz
+- APB1 最高 36MHz，APB2 最高 72MHz
 - 挂在 APB1 的外设(USART2/3、I2C、SPI2)**不能超过 36MHz**
 - 定时器时钟特殊：APB 分频不为 1 时，定时器时钟是 APB 的 2 倍
 

@@ -129,6 +129,62 @@
   border-radius: 0 8px 8px 0;
 }
 
+/* 内联 SVG 图示：跟随主题文字色 */
+.fig {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: 22px auto;
+  color: var(--vp-c-text-1);
+}
+
+.fig text {
+  fill: currentColor;
+  font-family: inherit;
+}
+
+.fig .muted {
+  fill: var(--vp-c-text-2);
+}
+
+.fig .accent {
+  fill: var(--vp-c-brand-1);
+  stroke: var(--vp-c-brand-1);
+}
+
+.fig .box {
+  fill: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-divider);
+}
+
+.fig .loop {
+  fill: none;
+  stroke: var(--vp-c-brand-1);
+  stroke-width: 1.6;
+}
+
+.fig .wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.fig .dash {
+  fill: none;
+  stroke: var(--vp-c-text-3);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.fig-caption {
+  margin-top: -8px;
+  margin-bottom: 26px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--vp-c-text-3);
+}
+
 .entry-desc {
   font-size: 13px;
   line-height: 1.6;

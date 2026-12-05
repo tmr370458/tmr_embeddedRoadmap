@@ -2,6 +2,7 @@
   "name": "embedded-roadmap",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.29.0",
   "type": "module",
   "scripts": {
     "dev": "vitepress dev docs",

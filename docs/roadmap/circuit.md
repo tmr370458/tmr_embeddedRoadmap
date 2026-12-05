@@ -74,7 +74,7 @@ NPN 驱动继电器/蜂鸣器，基极电阻：
 Rb = (Vgpio - Vbe) / Ib,  Ib = Ic / hFE
 ```
 
-负载 100mA,hFE 取 100（保守），Vbe = 0.7V,GPIO 3.3V:
+负载 100mA，hFE 取 100（保守），Vbe = 0.7V，GPIO 3.3V:
 
 ```
 Ib = 100mA / 100 = 1mA

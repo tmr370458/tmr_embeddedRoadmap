@@ -28,6 +28,50 @@ tags: [串口, 协议, CRC]
 
 **LEN 上限 26**，超过直接丢帧。固定上限能防“长度字段被干扰成 255”导致的越界。
 
+<svg class="fig" viewBox="0 0 720 420" role="img" aria-label="串口逐字节接收状态机">
+  <defs>
+    <marker id="uart-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="0" y="14" font-size="13" class="muted">逐字节状态机：每个字节只做一件事，出错立刻回到找帧头</text>
+
+  <rect x="20" y="42" width="200" height="46" rx="23" class="box"/>
+  <text x="120" y="70" font-size="13" text-anchor="middle">S0 · 找 0xAA</text>
+  <path d="M120 88 V134" class="wire" marker-end="url(#uart-arrow)"/>
+  <text x="132" y="112" font-size="11" class="muted">收到 AA</text>
+
+  <rect x="20" y="136" width="200" height="46" rx="23" class="box"/>
+  <text x="120" y="164" font-size="13" text-anchor="middle">S1 · 等 0x55</text>
+  <path d="M120 182 V228" class="wire" marker-end="url(#uart-arrow)"/>
+  <text x="132" y="206" font-size="11" class="muted">收到 55</text>
+
+  <rect x="20" y="230" width="200" height="46" rx="23" class="box"/>
+  <text x="120" y="258" font-size="13" text-anchor="middle">S2 · 收 LEN / SEQ / TYPE</text>
+  <path d="M120 276 V322" class="wire" marker-end="url(#uart-arrow)"/>
+  <text x="132" y="300" font-size="11" class="muted">LEN ≤ 26</text>
+
+  <rect x="20" y="324" width="200" height="46" rx="23" class="box"/>
+  <text x="120" y="352" font-size="13" text-anchor="middle">S3 · 收 PAYLOAD</text>
+  <path d="M220 347 H280" class="wire" marker-end="url(#uart-arrow)"/>
+  <text x="250" y="337" font-size="11" class="muted" text-anchor="middle">计数满</text>
+
+  <rect x="282" y="324" width="150" height="46" rx="23" class="box"/>
+  <text x="357" y="345" font-size="13" text-anchor="middle">S4 · 验 CRC</text>
+  <text x="357" y="362" font-size="11" class="muted" text-anchor="middle">低字节在前</text>
+  <path d="M432 347 H492" class="wire" marker-end="url(#uart-arrow)"/>
+  <text x="462" y="337" font-size="11" class="muted" text-anchor="middle">通过</text>
+
+  <rect x="494" y="324" width="180" height="46" rx="23" class="box"/>
+  <text x="584" y="345" font-size="13" text-anchor="middle">上抛一帧</text>
+  <text x="584" y="362" font-size="11" class="muted" text-anchor="middle">SEQ 递增 → 可统计丢包</text>
+
+  <path d="M357 370 V396 H120 V88" class="dash" marker-end="url(#uart-arrow)"/>
+  <text x="238" y="412" font-size="11" class="muted" text-anchor="middle">CRC 错 / 长度非法 / 超时 → 清空重来</text>
+</svg>
+
+<p class="fig-caption">图 1 · 状态切换只看当前字节，长度字段始终受上限保护</p>
+
 ## 发送端
 
 ```c

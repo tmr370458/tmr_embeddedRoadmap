@@ -7,6 +7,37 @@ tags: [感知, 传感器]
 
 每个传感器只回答三个问题：**量程够不够、噪声多大、符号对不对**。
 
+<svg class="fig" viewBox="0 0 720 300" role="img" aria-label="控制类常见传感器分类">
+  <text x="0" y="14" font-size="13" class="muted">按“输出什么物理量”分类，比按型号背更有用</text>
+  <rect x="20" y="40" width="150" height="102" rx="10" class="box"/>
+  <text x="95" y="68" font-size="15" text-anchor="middle">测距 / 定位</text>
+  <text x="95" y="92" font-size="12" class="muted" text-anchor="middle">超声波 · 激光</text>
+  <text x="95" y="110" font-size="12" class="muted" text-anchor="middle">OpenMV 色块中心</text>
+  <text x="95" y="128" font-size="11" class="muted" text-anchor="middle">距离 / 像素坐标</text>
+  <rect x="190" y="40" width="150" height="102" rx="10" class="box"/>
+  <text x="265" y="68" font-size="15" text-anchor="middle">速度 / 位移</text>
+  <text x="265" y="92" font-size="12" class="muted" text-anchor="middle">霍尔 / 光电编码器</text>
+  <text x="265" y="110" font-size="12" class="muted" text-anchor="middle">M 法 / T 法 / M-T 法</text>
+  <text x="265" y="128" font-size="11" class="muted" text-anchor="middle">脉冲计数</text>
+  <rect x="360" y="40" width="150" height="102" rx="10" class="box"/>
+  <text x="435" y="68" font-size="15" text-anchor="middle">姿态 / 角速度</text>
+  <text x="435" y="92" font-size="12" class="muted" text-anchor="middle">MPU6050 · ICM20602</text>
+  <text x="435" y="110" font-size="12" class="muted" text-anchor="middle">互补滤波 / 卡尔曼</text>
+  <text x="435" y="128" font-size="11" class="muted" text-anchor="middle">pitch / roll / yaw</text>
+  <rect x="530" y="40" width="170" height="102" rx="10" class="box"/>
+  <text x="615" y="68" font-size="15" text-anchor="middle">位置 / 通断</text>
+  <text x="615" y="92" font-size="12" class="muted" text-anchor="middle">红外对管 · 电磁线圈</text>
+  <text x="615" y="110" font-size="12" class="muted" text-anchor="middle">限位开关 · 按键</text>
+  <text x="615" y="128" font-size="11" class="muted" text-anchor="middle">偏差 / 0-1 电平</text>
+  <text x="95" y="182" font-size="13" text-anchor="middle" class="accent">连续量</text>
+  <text x="435" y="182" font-size="13" text-anchor="middle" class="accent">有噪声，必须滤波</text>
+  <rect x="120" y="214" width="480" height="48" rx="10" class="box"/>
+  <text x="360" y="234" font-size="13" text-anchor="middle">统一成“误差 = 目标 − 测量”再进控制器</text>
+  <text x="360" y="251" font-size="11" class="muted" text-anchor="middle">单位、符号、零点必须先标定，否则 PID 一定调不好</text>
+</svg>
+
+<p class="fig-caption">图 1 · 传感器不是越多越好，关键是把每个量都变成可比较的误差</p>
+
 ## 摄像头（OpenMV / K230 / 树莓派）
 
 **是什么**：把画面变成坐标。控制类真正需要的不是图像，而是“目标中心在哪、多大、偏了多少”。

@@ -107,6 +107,41 @@ void imu_update(imu_t *imu, const imu_raw_t *r, float dt)
 
 ## 逐行解释
 
+<svg class="fig" viewBox="0 0 720 220" role="img" aria-label="互补滤波原理">
+  <defs>
+    <marker id="imu-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="0" y="14" font-size="13" class="muted">两路信号各取长处：陀螺短期准，加速度计长期准</text>
+  <rect x="20" y="46" width="150" height="52" rx="10" class="box"/>
+  <text x="95" y="68" font-size="13" text-anchor="middle">陀螺仪</text>
+  <text x="95" y="85" font-size="11" class="muted" text-anchor="middle">积分 → 短期准，会漂</text>
+  <path d="M170 72 H232" class="wire" marker-end="url(#imu-arrow)"/>
+  <rect x="234" y="46" width="120" height="52" rx="10" class="box"/>
+  <text x="294" y="68" font-size="13" text-anchor="middle">α · 积分</text>
+  <text x="294" y="85" font-size="11" class="muted" text-anchor="middle">常取 0.98</text>
+  <path d="M354 72 H410" class="wire" marker-end="url(#imu-arrow)"/>
+  <rect x="20" y="130" width="150" height="52" rx="10" class="box"/>
+  <text x="95" y="152" font-size="13" text-anchor="middle">加速度计</text>
+  <text x="95" y="169" font-size="11" class="muted" text-anchor="middle">解算 → 长期准，噪声大</text>
+  <path d="M170 156 H232" class="wire" marker-end="url(#imu-arrow)"/>
+  <rect x="234" y="130" width="120" height="52" rx="10" class="box"/>
+  <text x="294" y="152" font-size="13" text-anchor="middle">(1−α) · 解算</text>
+  <text x="294" y="169" font-size="11" class="muted" text-anchor="middle">拉回真实角度</text>
+  <path d="M354 156 H410" class="wire" marker-end="url(#imu-arrow)"/>
+  <circle cx="436" cy="112" r="20" class="box"/>
+  <text x="436" y="118" font-size="16" text-anchor="middle">+</text>
+  <path d="M456 112 H520" class="wire" marker-end="url(#imu-arrow)"/>
+  <rect x="522" y="88" width="150" height="48" rx="10" class="box"/>
+  <text x="597" y="108" font-size="13" text-anchor="middle">姿态角</text>
+  <text x="597" y="125" font-size="11" class="muted" text-anchor="middle">pitch / roll / yaw</text>
+  <path d="M597 136 V190 H436 V132" class="loop" marker-end="url(#imu-arrow)"/>
+  <text x="516" y="205" font-size="11" class="muted" text-anchor="middle">下一周期继续用这个角度积分</text>
+</svg>
+
+<p class="fig-caption">图 1 · 漂移小但还是慢半拍时，先降 α；振动大就升 α</p>
+
 - 一次读 14 字节，`0x3B` 连续地址，**比读两次 6 字节少一半 I2C 事务**
 - 高低字节拼接必须先强转 `int16_t`，否则负数会变成大正数
 - `ACC_LSB_PER_G` 与配置的**量程严格对应**：±4g 时是 8192，写错数值所有角度都差一倍

@@ -5,6 +5,42 @@ tags: [电机, 编码器, 差速]
 ---
 # 1. 电机与底盘
 
+<svg class="fig" viewBox="0 0 720 200" role="img" aria-label="电机控制链路">
+  <defs>
+    <marker id="motor-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="0" y="14" font-size="13" class="muted">从“想让它走多快”到“轮子真的转多快”，中间隔着一整条链路</text>
+  <rect x="16" y="46" width="112" height="58" rx="10" class="box"/>
+  <text x="72" y="70" font-size="13" text-anchor="middle">速度指令</text>
+  <text x="72" y="88" font-size="11" class="muted" text-anchor="middle">-1000 ~ +1000</text>
+  <path d="M128 75 H130" class="wire"/>
+  <circle cx="145" cy="75" r="13" class="box"/>
+  <text x="140" y="81" font-size="13">−</text>
+  <text x="145" y="52" font-size="10" class="muted" text-anchor="middle">误差</text>
+  <path d="M158 75 H162" class="wire" marker-end="url(#motor-arrow)"/>
+  <rect x="162" y="46" width="112" height="58" rx="10" class="box"/>
+  <text x="218" y="70" font-size="13" text-anchor="middle">PID</text>
+  <text x="218" y="88" font-size="11" class="muted" text-anchor="middle">输出占空比</text>
+  <path d="M274 75 H306" class="wire" marker-end="url(#motor-arrow)"/>
+  <rect x="308" y="46" width="112" height="58" rx="10" class="box"/>
+  <text x="364" y="70" font-size="13" text-anchor="middle">驱动芯片</text>
+  <text x="364" y="88" font-size="11" class="muted" text-anchor="middle">TB6612 / H 桥</text>
+  <path d="M420 75 H452" class="wire" marker-end="url(#motor-arrow)"/>
+  <rect x="454" y="46" width="112" height="58" rx="10" class="box"/>
+  <text x="510" y="70" font-size="13" text-anchor="middle">直流电机</text>
+  <text x="510" y="88" font-size="11" class="muted" text-anchor="middle">减速箱 30:1</text>
+  <path d="M566 75 H598" class="wire" marker-end="url(#motor-arrow)"/>
+  <rect x="600" y="46" width="104" height="58" rx="10" class="box"/>
+  <text x="652" y="70" font-size="13" text-anchor="middle">编码器</text>
+  <text x="652" y="88" font-size="11" class="muted" text-anchor="middle">AB 相 4 倍频</text>
+  <path d="M652 104 V156 H145 V88" class="loop" marker-end="url(#motor-arrow)"/>
+  <text x="432" y="174" font-size="11" class="muted" text-anchor="middle">测速反馈（10ms 一次）</text>
+</svg>
+
+<p class="fig-caption">图 1 · 任何一段没标定好，速度环都调不稳</p>
+
 ## 可运行代码
 
 ### 1.1 驱动层

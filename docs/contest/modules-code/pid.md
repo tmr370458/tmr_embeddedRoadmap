@@ -7,6 +7,41 @@ tags: [PID, 整定]
 
 单独成篇，因为**控制类 80% 的分数最终都落在 PID 上**。这一页讲四件事：用哪种形式、怎么防饱和、怎么整定、怎么验证。
 
+<svg class="fig" viewBox="0 0 720 250" role="img" aria-label="PID 闭环控制框图">
+  <defs>
+    <marker id="pid-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="0" y="14" font-size="13" class="muted">闭环控制的基本形状：误差 → 控制器 → 执行器 → 被控对象 → 传感器反馈</text>
+  <text x="70" y="62" font-size="12" class="muted" text-anchor="middle">目标值</text>
+  <path d="M70 70 V92" class="wire" marker-end="url(#pid-arrow)"/>
+  <circle cx="70" cy="110" r="16" class="box"/>
+  <text x="70" y="116" font-size="15" text-anchor="middle">+</text>
+  <text x="96" y="130" font-size="14" class="muted" text-anchor="middle">−</text>
+  <path d="M86 110 H110" class="wire" marker-end="url(#pid-arrow)"/>
+  <rect x="110" y="86" width="130" height="48" rx="8" class="box"/>
+  <text x="175" y="108" font-size="15" text-anchor="middle">PID 控制器</text>
+  <text x="175" y="125" font-size="11" class="muted" text-anchor="middle">Kp · Ki · Kd</text>
+  <path d="M240 110 H272" class="wire" marker-end="url(#pid-arrow)"/>
+  <rect x="272" y="86" width="112" height="48" rx="8" class="box"/>
+  <text x="328" y="108" font-size="15" text-anchor="middle">执行器</text>
+  <text x="328" y="125" font-size="11" class="muted" text-anchor="middle">电机 / 舵机</text>
+  <path d="M384 110 H414" class="wire" marker-end="url(#pid-arrow)"/>
+  <rect x="414" y="86" width="118" height="48" rx="8" class="box"/>
+  <text x="473" y="108" font-size="15" text-anchor="middle">被控对象</text>
+  <text x="473" y="125" font-size="11" class="muted" text-anchor="middle">车速 / 角度</text>
+  <path d="M532 110 H626" class="wire" marker-end="url(#pid-arrow)"/>
+  <text x="640" y="114" font-size="12" class="muted">输出</text>
+  <path d="M600 110 V200 H356" class="loop"/>
+  <path d="M356 200 H70 V126" class="loop" marker-end="url(#pid-arrow)"/>
+  <rect x="236" y="176" width="120" height="48" rx="8" class="box"/>
+  <text x="296" y="198" font-size="14" text-anchor="middle">传感器</text>
+  <text x="296" y="214" font-size="11" class="muted" text-anchor="middle">编码器 / IMU</text>
+</svg>
+
+<p class="fig-caption">图 1 · 位置式与增量式都只是这个环里的算法部分的两种写法</p>
+
 ## 位置式与增量式
 
 ### 位置式
@@ -109,6 +144,34 @@ if (fabsf(err) < INT_SEPARATE_TH)
 适合大范围位置控制（云台从一端扫到另一端）。阈值取“误差的 20%~30%”。
 
 ## 串级整定顺序
+
+<svg class="fig" viewBox="0 0 720 230" role="img" aria-label="串级 PID 结构">
+  <text x="0" y="14" font-size="13" class="muted">串级：外环输出当作内环目标，内环永远比外环快 5 倍以上</text>
+  <text x="52" y="96" font-size="12" class="muted">位置目标</text>
+  <path d="M52 104 H96" class="wire"/>
+  <circle cx="110" cy="104" r="11" class="box"/>
+  <path d="M121 104 H150" class="wire"/>
+  <rect x="150" y="82" width="118" height="44" rx="8" class="box"/>
+  <text x="209" y="101" font-size="14" text-anchor="middle">外环 · 位置</text>
+  <text x="209" y="118" font-size="11" class="muted" text-anchor="middle">20~50 Hz</text>
+  <path d="M268 104 H300" class="wire"/>
+  <text x="284" y="96" font-size="11" class="muted" text-anchor="middle">速度目标</text>
+  <circle cx="314" cy="104" r="11" class="box"/>
+  <path d="M325 104 H352" class="wire"/>
+  <rect x="352" y="82" width="118" height="44" rx="8" class="box"/>
+  <text x="411" y="101" font-size="14" text-anchor="middle">内环 · 速度</text>
+  <text x="411" y="118" font-size="11" class="muted" text-anchor="middle">200~500 Hz</text>
+  <path d="M470 104 H502" class="wire"/>
+  <rect x="502" y="82" width="96" height="44" rx="8" class="box"/>
+  <text x="550" y="109" font-size="13" text-anchor="middle">电机</text>
+  <path d="M598 104 H640" class="wire"/>
+  <text x="646" y="108" font-size="11" class="muted">转速</text>
+  <path d="M640 104 V176 H209 V126" class="loop"/>
+  <path d="M540 176 H411 V126" class="dash"/>
+  <text x="470" y="196" font-size="11" class="muted" text-anchor="middle">编码器反馈</text>
+</svg>
+
+<p class="fig-caption">图 2 · 先单独把内环调到超调小于 10%，再加外环</p>
 
 ```text
 1. 内环单独闭环：给阶跃，调到超调 < 10%
