@@ -3,15 +3,15 @@ layout: home
 
 hero:
   name: 嵌入式全栈路线图
-  text: 从一块开发板，到一份嵌入式岗位
+  text: 从一块开发板，到能独立设计系统
   tagline: 把散落在网上的教程、手册、课程和赛题，编排成一条能走完的路
   actions:
     - theme: brand
       text: 开始学习
       link: /roadmap/
     - theme: alt
-      text: 准备求职
-      link: /job/
+      text: 资源库
+      link: /resources/
     - theme: alt
       text: 电赛专题
       link: /contest/
@@ -19,46 +19,46 @@ hero:
 features:
   - title: 一条路径，不是一堆链接
     details: 每个阶段都有前置依赖、验收标准和对应的人力投入，避免"收藏了几百个链接，一个都没看完"。
-  - title: 深度对齐岗位
-    details: 从点灯到能独立完成启动流程、Bootloader、RTOS 调度和 Linux 驱动，按真实 JD 的知识点倒推。
+  - title: 深度直达底层
+    details: 从点灯到能独立完成启动流程、Bootloader、RTOS 调度和 Linux 驱动，每一步都讲到寄存器和内核。
   - title: 电赛单独成块
     details: 只做控制类。2001–2025 历年真题、可用的开源案例拆解、模块代码和必会清单，和主线学习不混在一起。
   - title: 只做索引与编排
     details: 教程、手册、视频的版权归原作者。本站负责告诉你"先学什么、学到哪、怎么验证学会了"。
 ---
 
-## 嵌入式入职 · MCU 与 Linux 双线
+## 学习主线 · 从地基到系统
 
 <div class="entry-grid">
-  <a class="entry-card" href="job/roles">
+  <a class="entry-card" href="roadmap/c-language">
     <span class="entry-num">01</span>
-    <span class="entry-title">岗位地图</span>
-    <span class="entry-desc">六大赛道、公司偏好、JD 拆解</span>
+    <span class="entry-title">C 语言</span>
+    <span class="entry-desc">指针、内存布局、位运算，地基中的地基</span>
   </a>
-  <a class="entry-card" href="job/base/c">
+  <a class="entry-card" href="roadmap/c-detail">
     <span class="entry-num">02</span>
-    <span class="entry-title">共用底座</span>
-    <span class="entry-desc">C 语言 50 题 · 计基 · 硬件 · 调试 · 工程化</span>
+    <span class="entry-title">C 语言细节</span>
+    <span class="entry-desc">50 个坑：对齐、UB、编译链接、手撕实现</span>
   </a>
-  <a class="entry-card" href="job/mcu/stack">
+  <a class="entry-card" href="roadmap/stm32">
     <span class="entry-num">03</span>
-    <span class="entry-title">MCU 方向</span>
-    <span class="entry-desc">中断 / DMA / RTOS / 低功耗 / Bootloader</span>
+    <span class="entry-title">STM32 外设</span>
+    <span class="entry-desc">GPIO / 中断 / DMA / 定时器 / ADC，逐层建立</span>
   </a>
-  <a class="entry-card" href="job/linux/stack">
+  <a class="entry-card" href="roadmap/rtos">
     <span class="entry-num">04</span>
-    <span class="entry-title">Linux 方向</span>
-    <span class="entry-desc">系统编程 / 驱动 / BSP / 调试</span>
+    <span class="entry-title">RTOS</span>
+    <span class="entry-desc">任务、调度、同步，从裸机到多任务</span>
   </a>
-  <a class="entry-card" href="job/projects">
+  <a class="entry-card" href="roadmap/rtos-deep">
     <span class="entry-num">05</span>
-    <span class="entry-title">项目模板</span>
-    <span class="entry-desc">五套模板 + 电赛改写三步法</span>
+    <span class="entry-title">RTOS 深入</span>
+    <span class="entry-desc">O(1) 调度、上下文切换、优先级继承</span>
   </a>
-  <a class="entry-card" href="job/interview">
+  <a class="entry-card" href="roadmap/linux-driver">
     <span class="entry-num">06</span>
-    <span class="entry-title">面试实战</span>
-    <span class="entry-desc">自我介绍、项目讲解、反问、复盘</span>
+    <span class="entry-title">Linux 驱动</span>
+    <span class="entry-desc">字符设备、设备树、platform、中断并发</span>
   </a>
 </div>
 

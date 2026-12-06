@@ -22,7 +22,7 @@
 | 完全零基础，没碰过单片机 | [阶段 0 · 地基](../roadmap/c-language) |
 | 学过 51，想做 STM32 | [阶段 1 · STM32](../roadmap/stm32) |
 | 会点外设，想补 RTOS 和底层 | [阶段 2 · RTOS](../roadmap/rtos) |
-| 准备校招 / 社招 | [阶段 3 · 岗位与面试](../roadmap/interview) |
+| 想补工程化与 Linux 驱动 | [阶段 3 · 工程与 Linux](../roadmap/engineering) |
 | 要打电赛 | [电赛专题](../contest/) |
 
 ## 使用原则

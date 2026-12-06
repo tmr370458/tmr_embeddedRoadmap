@@ -184,3 +184,7 @@ UBaseType_t remain = uxTaskGetStackHighWaterMark(NULL);
 | 运行一段时间变慢 | 频繁 malloc/free 产生碎片 | 用 heap_1 或静态分配 |
 | 临界区里做长操作 | 关中断太久丢中断 | 临界区只保护最小代码段 |
 | 任务创建失败 | heap 不够 | 加大 `configTOTAL_HEAP_SIZE` 或改静态创建 |
+
+## 往下深入
+
+这一页讲的是“怎么用”。调度器为什么是 O(1)、上下文切换到底保存了什么、优先级继承怎么实现、栈该给多大，见 [RTOS 深入](./rtos-deep)。

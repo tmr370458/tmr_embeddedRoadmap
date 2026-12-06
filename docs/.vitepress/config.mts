@@ -146,7 +146,6 @@ export default defineConfig({
     nav: [
       { text: '开始', link: '/start/' },
       { text: '路线图', link: '/roadmap/' },
-      { text: '求职', link: '/job/' },
       { text: '资源库', link: '/resources/' },
       { text: '电赛', link: '/contest/' },
     ],
@@ -171,6 +170,7 @@ export default defineConfig({
           text: '阶段 0 · 地基',
           items: [
             { text: 'C 语言', link: '/roadmap/c-language' },
+            { text: 'C 语言细节与陷阱', link: '/roadmap/c-detail' },
             { text: '电路与数电', link: '/roadmap/circuit' },
           ],
         },
@@ -187,66 +187,17 @@ export default defineConfig({
           items: [
             { text: '通信协议', link: '/roadmap/protocols' },
             { text: 'RTOS', link: '/roadmap/rtos' },
+            { text: 'RTOS 深入', link: '/roadmap/rtos-deep' },
             { text: '底层机制', link: '/roadmap/low-level' },
             { text: '调试与排错', link: '/roadmap/debug' },
           ],
         },
         {
-          text: '阶段 3 · 岗位对齐',
+          text: '阶段 3 · 工程与 Linux',
           items: [
             { text: '工程化能力', link: '/roadmap/engineering' },
             { text: '嵌入式 Linux', link: '/roadmap/embedded-linux' },
-            { text: '岗位与面试', link: '/roadmap/interview' },
-          ],
-        },
-      ],
-      '/job/': [
-        {
-          text: '嵌入式入职',
-          items: [
-            { text: '总览与时间线', link: '/job/' },
-            { text: '岗位地图与 JD 拆解', link: '/job/roles' },
-            { text: 'JD 拆解实战', link: '/job/jd' },
-          ],
-        },
-        {
-          text: '共用底座',
-          items: [
-            { text: 'C 语言高频 50 题', link: '/job/base/c' },
-            { text: '计算机基础', link: '/job/base/cs' },
-            { text: '硬件基础', link: '/job/base/hardware' },
-            { text: '调试能力', link: '/job/base/debug' },
-            { text: '工程化能力', link: '/job/base/engineering' },
-          ],
-        },
-        {
-          text: 'MCU 方向',
-          items: [
-            { text: '方向入口', link: '/job/mcu/' },
-            { text: '知识栈', link: '/job/mcu/stack' },
-            { text: 'RTOS 专项', link: '/job/mcu/rtos' },
-            { text: 'MCU 面试题', link: '/job/mcu/questions' },
-          ],
-        },
-        {
-          text: 'Linux 方向',
-          items: [
-            { text: '方向入口', link: '/job/linux/' },
-            { text: '知识栈', link: '/job/linux/stack' },
-            { text: '驱动专项', link: '/job/linux/driver' },
-            { text: 'Linux 面试题', link: '/job/linux/questions' },
-          ],
-        },
-        {
-          text: '投递与实战',
-          items: [
-            { text: '项目模板与电赛改写', link: '/job/projects' },
-            { text: '电赛改简历 · 完整示范', link: '/job/contest-rewrite' },
-            { text: '简历与投递', link: '/job/resume' },
-            { text: '手撕与笔试', link: '/job/coding' },
-            { text: '模拟面试', link: '/job/mock' },
-            { text: '面试实战', link: '/job/interview' },
-            { text: '公司与赛道', link: '/job/companies' },
+            { text: 'Linux 驱动开发', link: '/roadmap/linux-driver' },
           ],
         },
       ],

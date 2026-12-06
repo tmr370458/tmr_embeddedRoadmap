@@ -220,3 +220,7 @@ static inline bool ring_get(ring_t *r, uint8_t *byte)
 4. 画出上面程序的 map 文件，指出每个变量在哪个段
 
 做不出来就回到上面材料对应章节，不要往下走。
+
+## 往下深入
+
+对齐规则、未定义行为、编译链接、`memcpy` 与环形缓冲的手写实现，集中在 [C 语言细节与陷阱](./c-detail)。
