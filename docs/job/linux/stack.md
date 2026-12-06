@@ -173,7 +173,7 @@ static const struct file_operations fops = {
 
 ### 必须能讲清
 
-```dts
+```text
 &i2c1 {
     status = "okay";
     sensor@48 {

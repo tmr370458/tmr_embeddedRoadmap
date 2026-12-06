@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-06',
+    title: '新增模拟面试组件与电赛改写完整示范',
+    desc: '24 道题的随机抽题器：按方向与难度筛选、计时、先答后看、三档自评与错题统计；另加三道控制类电赛题目的完整改写范例，含简历四行、10 分钟讲稿与深挖 20 问。',
+    url: '/job/mock',
+    tag: '求职',
+  },
+  {
+    date: '2026-12-06',
     title: '补三块专项：RTOS、Linux 驱动、JD 拆解实战',
     desc: '新增 RTOS 调度与同步专项、Linux 字符设备到设备树的驱动专项、六大赛道真实 JD 逐句拆解，共 22 页；导航与方向入口同步接入。',
     url: '/job/',

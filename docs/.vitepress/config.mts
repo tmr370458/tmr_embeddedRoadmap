@@ -241,8 +241,10 @@ export default defineConfig({
           text: '投递与实战',
           items: [
             { text: '项目模板与电赛改写', link: '/job/projects' },
+            { text: '电赛改简历 · 完整示范', link: '/job/contest-rewrite' },
             { text: '简历与投递', link: '/job/resume' },
             { text: '手撕与笔试', link: '/job/coding' },
+            { text: '模拟面试', link: '/job/mock' },
             { text: '面试实战', link: '/job/interview' },
             { text: '公司与赛道', link: '/job/companies' },
           ],

@@ -33,9 +33,9 @@ tags: [求职, 入职, MCU, Linux]
 | 定位 | [岗位地图与 JD 拆解](./roles) · [JD 拆解实战](./jd) | 有哪些岗位、各自要什么、你差在哪 |
 | 底座 | [C 语言](./base/c) · [计算机基础](./base/cs) · [硬件](./base/hardware) · [调试](./base/debug) · [工程化](./base/engineering) | 两方向共用，面试第一轮 |
 | 选向 | [MCU 知识栈](./mcu/stack) · [RTOS 专项](./mcu/rtos) · [Linux 知识栈](./linux/stack) · [驱动专项](./linux/driver) | 两条线各自考什么 |
-| 项目 | [项目模板与电赛改写](./projects) | 简历主体从哪来 |
+| 项目 | [项目模板与电赛改写](./projects) · [电赛改简历完整示范](./contest-rewrite) | 简历主体从哪来 |
 | 简历 | [简历与投递](./resume) | 一页纸怎么写、怎么投 |
-| 实战 | [面试实战](./interview) | 自我介绍、项目讲解、不会的题 |
+| 实战 | [模拟面试](./mock) · [面试实战](./interview) | 随机抽题计时、自我介绍、项目讲解 |
 
 ## 先选方向
 

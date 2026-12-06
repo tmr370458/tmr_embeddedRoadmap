@@ -99,7 +99,7 @@ static const struct file_operations fops = {
 
 ### Q9 设备树 ★★★
 
-```dts
+```text
 &i2c1 {
     status = "okay";
     sensor@48 {
