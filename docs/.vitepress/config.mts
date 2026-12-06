@@ -146,7 +146,7 @@ export default defineConfig({
     nav: [
       { text: '开始', link: '/start/' },
       { text: '路线图', link: '/roadmap/' },
-      { text: '求职', link: '/career/' },
+      { text: '求职', link: '/job/' },
       { text: '资源库', link: '/resources/' },
       { text: '电赛', link: '/contest/' },
     ],
@@ -200,25 +200,48 @@ export default defineConfig({
           ],
         },
       ],
-      '/career/': [
+      '/job/': [
         {
-          text: '嵌入式求职',
-          items: [{ text: '总览与时间线', link: '/career/' }],
-        },
-        {
-          text: '准备',
+          text: '嵌入式入职',
           items: [
-            { text: 'JD 反推与能力盘点', link: '/career/jd' },
-            { text: '简历写法', link: '/career/resume' },
-            { text: '项目包装', link: '/career/projects' },
+            { text: '总览与时间线', link: '/job/' },
+            { text: '岗位地图与 JD 拆解', link: '/job/roles' },
           ],
         },
         {
-          text: '面试',
+          text: '共用底座',
           items: [
-            { text: '高频面试题', link: '/career/questions' },
-            { text: '手撕代码', link: '/career/coding' },
-            { text: '投递与面试流程', link: '/career/process' },
+            { text: 'C 语言高频 50 题', link: '/job/base/c' },
+            { text: '计算机基础', link: '/job/base/cs' },
+            { text: '硬件基础', link: '/job/base/hardware' },
+            { text: '调试能力', link: '/job/base/debug' },
+            { text: '工程化能力', link: '/job/base/engineering' },
+          ],
+        },
+        {
+          text: 'MCU 方向',
+          items: [
+            { text: '方向入口', link: '/job/mcu/' },
+            { text: '知识栈', link: '/job/mcu/stack' },
+            { text: 'MCU 面试题', link: '/job/mcu/questions' },
+          ],
+        },
+        {
+          text: 'Linux 方向',
+          items: [
+            { text: '方向入口', link: '/job/linux/' },
+            { text: '知识栈', link: '/job/linux/stack' },
+            { text: 'Linux 面试题', link: '/job/linux/questions' },
+          ],
+        },
+        {
+          text: '投递与实战',
+          items: [
+            { text: '项目模板与电赛改写', link: '/job/projects' },
+            { text: '简历与投递', link: '/job/resume' },
+            { text: '手撕与笔试', link: '/job/coding' },
+            { text: '面试实战', link: '/job/interview' },
+            { text: '公司与赛道', link: '/job/companies' },
           ],
         },
       ],

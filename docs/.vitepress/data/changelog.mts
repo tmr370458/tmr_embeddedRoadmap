@@ -10,9 +10,16 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-06',
+    title: '求职板块重构为 MCU / Linux 双方向',
+    desc: '新增 5 页共用底座（C 语言 50 题、计基、硬件、调试、工程化）、两套知识栈与面试题、公司与赛道，共 19 页；首页与导航改为双入口。',
+    url: '/job/',
+    tag: '求职',
+  },
+  {
+    date: '2026-12-06',
     title: '新增嵌入式求职板块，内容重心转向入职',
     desc: '新增 6 页求职专题：JD 反推与能力盘点、简历写法、项目包装、高频面试题、手撕代码、投递与面试流程。原「岗位与面试」改为入口页，首页新增求职导航。',
-    url: '/career/',
+    url: '/job/',
     tag: '求职',
   },
   {

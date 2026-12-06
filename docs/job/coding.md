@@ -1,8 +1,11 @@
 ---
-title: 手撕代码
-description: "嵌入式面试现场编码的 12 道高频题：字符串、内存、位操作、链表、环形缓冲、状态机，附可运行代码与考点。"
+title: 手撕与笔试
+description: "嵌入式现场编码 12 道高频题与限时训练方法：字符串、内存、位操作、链表、环形缓冲、状态机。"
 type: guide
 stage: 3
+direction: shared
+level: 2
+frequency: high
 tags: [面试, 手撕, C语言]
 ---
 # 手撕代码

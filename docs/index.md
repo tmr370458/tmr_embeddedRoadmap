@@ -11,7 +11,7 @@ hero:
       link: /roadmap/
     - theme: alt
       text: 准备求职
-      link: /career/
+      link: /job/
     - theme: alt
       text: 电赛专题
       link: /contest/
@@ -27,38 +27,38 @@ features:
     details: 教程、手册、视频的版权归原作者。本站负责告诉你"先学什么、学到哪、怎么验证学会了"。
 ---
 
-## 嵌入式求职 · 六个环节
+## 嵌入式入职 · MCU 与 Linux 双线
 
 <div class="entry-grid">
-  <a class="entry-card" href="career/jd">
+  <a class="entry-card" href="job/roles">
     <span class="entry-num">01</span>
-    <span class="entry-title">JD 反推</span>
-    <span class="entry-desc">先搞清岗位要什么，再决定学什么</span>
+    <span class="entry-title">岗位地图</span>
+    <span class="entry-desc">六大赛道、公司偏好、JD 拆解</span>
   </a>
-  <a class="entry-card" href="career/resume">
+  <a class="entry-card" href="job/base/c">
     <span class="entry-num">02</span>
-    <span class="entry-title">简历写法</span>
-    <span class="entry-desc">一页纸写出技术含量与量化指标</span>
+    <span class="entry-title">共用底座</span>
+    <span class="entry-desc">C 语言 50 题 · 计基 · 硬件 · 调试 · 工程化</span>
   </a>
-  <a class="entry-card" href="career/projects">
+  <a class="entry-card" href="job/mcu/stack">
     <span class="entry-num">03</span>
-    <span class="entry-title">项目包装</span>
-    <span class="entry-desc">三个能讲 20 分钟的简历项目</span>
+    <span class="entry-title">MCU 方向</span>
+    <span class="entry-desc">中断 / DMA / RTOS / 低功耗 / Bootloader</span>
   </a>
-  <a class="entry-card" href="career/questions">
+  <a class="entry-card" href="job/linux/stack">
     <span class="entry-num">04</span>
-    <span class="entry-title">高频面试题</span>
-    <span class="entry-desc">C / 体系 / RTOS / 协议 / Linux</span>
+    <span class="entry-title">Linux 方向</span>
+    <span class="entry-desc">系统编程 / 驱动 / BSP / 调试</span>
   </a>
-  <a class="entry-card" href="career/coding">
+  <a class="entry-card" href="job/projects">
     <span class="entry-num">05</span>
-    <span class="entry-title">手撕代码</span>
-    <span class="entry-desc">现场编码的 12 道高频题</span>
+    <span class="entry-title">项目模板</span>
+    <span class="entry-desc">五套模板 + 电赛改写三步法</span>
   </a>
-  <a class="entry-card" href="career/process">
+  <a class="entry-card" href="job/interview">
     <span class="entry-num">06</span>
-    <span class="entry-title">投递与谈薪</span>
-    <span class="entry-desc">时间线、渠道、HR 面、offer 比较</span>
+    <span class="entry-title">面试实战</span>
+    <span class="entry-desc">自我介绍、项目讲解、反问、复盘</span>
   </a>
 </div>
 
