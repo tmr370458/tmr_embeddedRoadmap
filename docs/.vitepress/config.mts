@@ -146,6 +146,7 @@ export default defineConfig({
     nav: [
       { text: '开始', link: '/start/' },
       { text: '路线图', link: '/roadmap/' },
+      { text: '求职', link: '/career/' },
       { text: '资源库', link: '/resources/' },
       { text: '电赛', link: '/contest/' },
     ],
@@ -196,6 +197,28 @@ export default defineConfig({
             { text: '工程化能力', link: '/roadmap/engineering' },
             { text: '嵌入式 Linux', link: '/roadmap/embedded-linux' },
             { text: '岗位与面试', link: '/roadmap/interview' },
+          ],
+        },
+      ],
+      '/career/': [
+        {
+          text: '嵌入式求职',
+          items: [{ text: '总览与时间线', link: '/career/' }],
+        },
+        {
+          text: '准备',
+          items: [
+            { text: 'JD 反推与能力盘点', link: '/career/jd' },
+            { text: '简历写法', link: '/career/resume' },
+            { text: '项目包装', link: '/career/projects' },
+          ],
+        },
+        {
+          text: '面试',
+          items: [
+            { text: '高频面试题', link: '/career/questions' },
+            { text: '手撕代码', link: '/career/coding' },
+            { text: '投递与面试流程', link: '/career/process' },
           ],
         },
       ],

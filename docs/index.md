@@ -10,8 +10,8 @@ hero:
       text: 开始学习
       link: /roadmap/
     - theme: alt
-      text: 先看资源库
-      link: /resources/
+      text: 准备求职
+      link: /career/
     - theme: alt
       text: 电赛专题
       link: /contest/
@@ -26,6 +26,41 @@ features:
   - title: 只做索引与编排
     details: 教程、手册、视频的版权归原作者。本站负责告诉你"先学什么、学到哪、怎么验证学会了"。
 ---
+
+## 嵌入式求职 · 六个环节
+
+<div class="entry-grid">
+  <a class="entry-card" href="career/jd">
+    <span class="entry-num">01</span>
+    <span class="entry-title">JD 反推</span>
+    <span class="entry-desc">先搞清岗位要什么，再决定学什么</span>
+  </a>
+  <a class="entry-card" href="career/resume">
+    <span class="entry-num">02</span>
+    <span class="entry-title">简历写法</span>
+    <span class="entry-desc">一页纸写出技术含量与量化指标</span>
+  </a>
+  <a class="entry-card" href="career/projects">
+    <span class="entry-num">03</span>
+    <span class="entry-title">项目包装</span>
+    <span class="entry-desc">三个能讲 20 分钟的简历项目</span>
+  </a>
+  <a class="entry-card" href="career/questions">
+    <span class="entry-num">04</span>
+    <span class="entry-title">高频面试题</span>
+    <span class="entry-desc">C / 体系 / RTOS / 协议 / Linux</span>
+  </a>
+  <a class="entry-card" href="career/coding">
+    <span class="entry-num">05</span>
+    <span class="entry-title">手撕代码</span>
+    <span class="entry-desc">现场编码的 12 道高频题</span>
+  </a>
+  <a class="entry-card" href="career/process">
+    <span class="entry-num">06</span>
+    <span class="entry-title">投递与谈薪</span>
+    <span class="entry-desc">时间线、渠道、HR 面、offer 比较</span>
+  </a>
+</div>
 
 ## 电赛控制类 · 七个栏目
 

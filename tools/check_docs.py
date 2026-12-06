@@ -36,7 +36,13 @@ def resolve(src: pathlib.Path, link: str, files: set[str]) -> str | None:
 def check_links(files: set[str]) -> None:
     for rel in sorted(files):
         path = ROOT / rel
-        text = path.read_text(encoding="utf-8")
+        raw = path.read_text(encoding="utf-8")
+        # 代码块里的 [x](y) 是语法示例，不是链接，先整体替换掉但保留行数。
+        text = re.sub(
+            r"(?ms)^```.*?^```",
+            lambda m: "\n" * m.group(0).count("\n"),
+            raw,
+        )
         for m in re.finditer(r"\]\(([^)\s]+)\)", text):
             resolved = resolve(path, m.group(1), files)
             if resolved and resolved not in files:

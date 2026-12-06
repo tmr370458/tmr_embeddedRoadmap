@@ -9,6 +9,13 @@ export interface ChangelogItem {
 // 手工维护：每次合并或发布内容时在最前面加一条即可。
 export const changelog: ChangelogItem[] = [
   {
+    date: '2026-12-06',
+    title: '新增嵌入式求职板块，内容重心转向入职',
+    desc: '新增 6 页求职专题：JD 反推与能力盘点、简历写法、项目包装、高频面试题、手撕代码、投递与面试流程。原「岗位与面试」改为入口页，首页新增求职导航。',
+    url: '/career/',
+    tag: '求职',
+  },
+  {
     date: '2026-12-05',
     title: '全站补页面描述，分享卡片与搜索摘要按页生成',
     desc: '72 页各有一句独立 description，og:title / og:description / canonical / 结构化数据都指向当前页，404 标记 noindex；新增断链与孤儿入口检查（tools/check_docs.py）并接入 CI。另补 2019 案例的自测与延伸阅读。',
