@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-06',
+    title: '补三块专项：RTOS、Linux 驱动、JD 拆解实战',
+    desc: '新增 RTOS 调度与同步专项、Linux 字符设备到设备树的驱动专项、六大赛道真实 JD 逐句拆解，共 22 页；导航与方向入口同步接入。',
+    url: '/job/',
+    tag: '求职',
+  },
+  {
+    date: '2026-12-06',
     title: '求职板块重构为 MCU / Linux 双方向',
     desc: '新增 5 页共用底座（C 语言 50 题、计基、硬件、调试、工程化）、两套知识栈与面试题、公司与赛道，共 19 页；首页与导航改为双入口。',
     url: '/job/',

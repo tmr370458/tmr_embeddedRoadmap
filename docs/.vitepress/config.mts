@@ -206,6 +206,7 @@ export default defineConfig({
           items: [
             { text: '总览与时间线', link: '/job/' },
             { text: '岗位地图与 JD 拆解', link: '/job/roles' },
+            { text: 'JD 拆解实战', link: '/job/jd' },
           ],
         },
         {
@@ -223,6 +224,7 @@ export default defineConfig({
           items: [
             { text: '方向入口', link: '/job/mcu/' },
             { text: '知识栈', link: '/job/mcu/stack' },
+            { text: 'RTOS 专项', link: '/job/mcu/rtos' },
             { text: 'MCU 面试题', link: '/job/mcu/questions' },
           ],
         },
@@ -231,6 +233,7 @@ export default defineConfig({
           items: [
             { text: '方向入口', link: '/job/linux/' },
             { text: '知识栈', link: '/job/linux/stack' },
+            { text: '驱动专项', link: '/job/linux/driver' },
             { text: 'Linux 面试题', link: '/job/linux/questions' },
           ],
         },
