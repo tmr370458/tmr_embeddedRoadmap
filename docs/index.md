@@ -125,6 +125,11 @@ features:
     <span class="entry-title">全站页面索引</span>
     <span class="entry-desc">按分区列出全部页面，附摘要与关键词过滤</span>
   </a>
+  <a class="entry-card" href="courses/">
+    <span class="entry-num">COURSE</span>
+    <span class="entry-title">课程</span>
+    <span class="entry-desc">RTOS 12 讲、Linux 16 讲，按周推进的完整教学计划</span>
+  </a>
 </div>
 
 ## 最近更新

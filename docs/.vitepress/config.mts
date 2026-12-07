@@ -170,6 +170,7 @@ export default defineConfig({
     nav: [
       { text: '开始', link: '/start/' },
       { text: '路线图', link: '/roadmap/' },
+      { text: '课程', link: '/courses/' },
       { text: '资源库', link: '/resources/' },
       { text: '电赛', link: '/contest/' },
       { text: '全站索引', link: '/sitemap' },
@@ -249,6 +250,16 @@ export default defineConfig({
             { text: '英文资源', link: '/resources/english' },
             { text: '文档与手册', link: '/resources/docs' },
             { text: '硬件与工具', link: '/resources/hardware' },
+          ],
+        },
+      ],
+      '/courses/': [
+        {
+          text: '课程',
+          items: [
+            { text: '课程总览', link: '/courses/' },
+            { text: 'RTOS 系统课 · 12 讲', link: '/courses/rtos' },
+            { text: 'Linux 系统课 · 16 讲', link: '/courses/linux' },
           ],
         },
       ],
