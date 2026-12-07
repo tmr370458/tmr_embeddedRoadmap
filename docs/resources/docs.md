@@ -28,6 +28,11 @@ tags: [资源, 索引]
 | [TI 中文技术文档](https://www.ti.com.cn/) | 电源、运放、MCU，中文资料多 |
 | [NXP 文档](https://www.nxp.com/) | i.MXRT、LPC 系列 |
 | [ARM Cortex-M 文档](https://developer.arm.com/documentation/) | 内核架构、异常模型 |
+| [沁恒 WCH](https://www.wch.cn/) | CH32 / CH340 / USB 芯片，中文手册齐全 |
+| [兆易创新 GD32](https://www.gd32mcu.com/) | 国产 Cortex-M 替代，固件库与 STM32 相似 |
+| [乐鑫 Espressif（中文）](https://www.espressif.com.cn/) | ESP32 datasheet 与 ESP-IDF 文档 |
+| [微雪电子 Wiki](https://www.waveshare.net/wiki/) | 模块与开发板的接线和例程 |
+| [Total Phase 协议教程](https://www.totalphase.com/support/articles/) | I2C / SPI / CAN 时序图清晰 |
 
 ## 读手册的方法
 

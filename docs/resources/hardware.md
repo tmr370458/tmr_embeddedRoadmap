@@ -38,6 +38,18 @@ tags: [资源, 索引]
 | VOFA+ | 串口数据可视化，调 PID 神器 |
 | Saleae Logic / PulseView | 逻辑分析仪软件 |
 | SystemView | RTOS 调度可视化 |
+| [KiCad](https://www.kicad.org/) | 开源 PCB 设计，不依赖授权 |
+| [立创 EDA](https://lceda.cn/) | 免费在线画图，原理图到打板一条龙 |
+| [Wokwi](https://wokwi.com/) | 浏览器仿真 Arduino / ESP32，没板子先验逻辑 |
+
+## 采购与选型入口
+
+| 站点 | 用途 |
+| --- | --- |
+| [立创商城](https://www.szlcsc.com/) | 查库存、价格与封装，比货用 |
+| [立创开源硬件平台](https://oshwhub.com/) | 开源原理图与 PCB，电赛模块可直接抄 |
+| [微雪电子 Wiki](https://www.waveshare.net/wiki/) | 模块接线与例程，买前先看文档 |
+| [CNX Software](https://www.cnx-software.com/) | 开发板与 SoC 新闻，选型参考 |
 
 ## 采购建议
 

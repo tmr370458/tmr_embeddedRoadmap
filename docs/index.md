@@ -4,27 +4,27 @@ layout: home
 hero:
   name: 嵌入式全栈路线图
   text: 从一块开发板，到能独立设计系统
-  tagline: 把散落在网上的教程、手册、课程和赛题，编排成一条能走完的路
+  tagline: 两条主线并行：嵌入式主线走通原理，电赛控制类走通动手，共用一套底座
   actions:
     - theme: brand
-      text: 开始学习
+      text: 学主线
       link: /roadmap/
+    - theme: alt
+      text: 打电赛
+      link: /contest/
     - theme: alt
       text: 资源库
       link: /resources/
-    - theme: alt
-      text: 电赛专题
-      link: /contest/
 
 features:
+  - title: 双专题，同一套底座
+    details: 主线讲原理，电赛讲落地。C 语言、电路、外设、调试这些底座只写一遍，两条线各自引用，不用学两套。
+  - title: 主线直达底层
+    details: 从点灯到启动流程、Bootloader、RTOS 调度和 Linux 驱动，每一步都讲到寄存器与内核，不停在“会用库”这一层。
+  - title: 电赛只做控制类
+    details: 2001–2025 历年真题、可用的开源案例拆解、15 个模块代码和必会清单，按“让机器按预期运动”组织。
   - title: 一条路径，不是一堆链接
-    details: 每个阶段都有前置依赖、验收标准和对应的人力投入，避免"收藏了几百个链接，一个都没看完"。
-  - title: 深度直达底层
-    details: 从点灯到能独立完成启动流程、Bootloader、RTOS 调度和 Linux 驱动，每一步都讲到寄存器和内核。
-  - title: 电赛单独成块
-    details: 只做控制类。2001–2025 历年真题、可用的开源案例拆解、模块代码和必会清单，和主线学习不混在一起。
-  - title: 只做索引与编排
-    details: 教程、手册、视频的版权归原作者。本站负责告诉你"先学什么、学到哪、怎么验证学会了"。
+    details: 每个阶段都有前置依赖、验收标准和人力预算，避免“收藏了几百个链接，一个都没看完”。
 ---
 
 ## 学习主线 · 从地基到系统

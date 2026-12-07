@@ -38,3 +38,39 @@ tags: [资源, 索引]
 | [CNX Software](https://www.cnx-software.com/) | 开发板 / SoC 新闻，选型用 |
 | [EmbeddedRelated](https://www.embeddedrelated.com/) | 聚合站，文章和讨论 |
 | [LWN.net](https://lwn.net/) | 内核社区动态 |
+| [Embedded.fm](https://embedded.fm/) | 从业者访谈，通勤时听，了解行业分工 |
+
+## RTOS 与框架
+
+| 资源 | 标记 | 说明 |
+| --- | --- | --- |
+| [Zephyr 文档](https://docs.zephyrproject.org/) | 🔴 | 设备树 + Kconfig，开发方式接近 Linux |
+| [ESP-IDF 文档](https://docs.espressif.com/) | 🟡 | ESP32 官方框架，Wi-Fi / BLE 示例最全 |
+| [Nordic DevAcademy](https://academy.nordicsemi.com/) | 🟡 | BLE 与 nRF Connect SDK 官方课程 |
+| [CMSIS（GitHub）](https://github.com/ARM-software/CMSIS_5) | 🔴 | Cortex-M 内核抽象层，NVIC / DSP / RTOS API 的源头 |
+| [STM32CubeF1（GitHub）](https://github.com/STMicroelectronics/STM32CubeF1) | 🟡 | HAL 库与例程源码，比教程更接近真实工程 |
+
+## Linux 内核与系统
+
+| 资源 | 标记 | 说明 |
+| --- | --- | --- |
+| [Linux 内核文档](https://docs.kernel.org/) | 🔴 | 驱动子系统、设备树绑定、API 的权威说明 |
+| [Kernel Newbies](https://kernelnewbies.org/) | 🟡 | 内核入门路线与每版本变更摘要 |
+| [eLinux Wiki](https://elinux.org/) | 🟡 | 嵌入式 Linux 老牌 wiki，BSP 资料多 |
+| [Buildroot](https://buildroot.org/) | 🟡 | 裁剪根文件系统最省事的方案 |
+| [Yocto 文档](https://docs.yoctoproject.org/) | 🔴 | 工业级镜像构建，layer 与 recipe 体系 |
+| [Device Tree 规范](https://www.devicetree.org/) | 🔴 | 设备树语法与绑定规则 |
+| [perf wiki](https://perf.wiki.kernel.org/) | 🔴 | perf 子命令与火焰图用法 |
+
+## 工程实践与工具
+
+| 资源 | 标记 | 说明 |
+| --- | --- | --- |
+| [Memfault 文档](https://docs.memfault.com/) | 🔴 | 量产固件的崩溃上报、coredump 与 OTA |
+| [Barr Group](https://barrgroup.com/embedded-systems) | 🔴 | 嵌入式 C 编码标准与固件可靠性 |
+| [EEVblog](https://www.eevblog.com/) | 🟡 | 硬件拆解与仪器评测，建立电路直觉 |
+| [Phil's Lab](https://www.phils-lab.net/) | 🟡 | 从原理图到 PCB 的硬件设计全流程 |
+| [Wokwi](https://wokwi.com/) | 🟢 | 浏览器里仿真 Arduino / ESP32，没板子也能验证逻辑 |
+| [KiCad](https://www.kicad.org/) | 🟡 | 开源 PCB 工具，不依赖授权 |
+| [Nand2Tetris](https://www.nand2tetris.org/) | 🟡 | 从门电路造到操作系统，补体系结构直觉 |
+| [Seeed Studio Wiki](https://wiki.seeedstudio.com/) | 🟢 | Grove 模块与开发板例程，接线查得快 |
