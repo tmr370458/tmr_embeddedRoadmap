@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitepress'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const rawBase = process.env.DOCS_BASE || '/'
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
@@ -17,6 +19,14 @@ const SITE_NAME = '嵌入式全栈路线图'
 const SITE_DESC = '从 51 单片机到嵌入式岗位要求，含电子设计竞赛专题的整合式学习路径'
 
 const siteBase = siteUrl ? (siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`) : ''
+
+// 已下线页面到新位置的映射。项目站点没有服务端重定向，
+// 只能靠 404 之外的手段：这里生成 _redirects（Netlify/Cloudflare）并按需扩展。
+const redirects: Array<[string, string]> = [
+  ['/job/*', '/roadmap/'],
+  ['/career/*', '/roadmap/'],
+  ['/roadmap/interview', '/roadmap/'],
+];
 
 const transformHead = ({ pageData, siteData }) => {
   const fm = pageData.frontmatter || {}
@@ -115,6 +125,20 @@ export default defineConfig({
         transformItems: (items) => items.filter((item) => !item.url.startsWith('404')),
       }
     : undefined,
+  // robots.txt 里的 Sitemap 必须是绝对地址，且要跟着 SITE_URL 走，
+  // 所以不能写死在 public/ 里，改为构建结束时生成。
+  buildEnd(siteConfig) {
+    const outDir = siteConfig.outDir
+    const sitemapUrl = hostname ? `${hostname}sitemap.xml` : ''
+    const robots = ['User-agent: *', 'Allow: /', '']
+    if (sitemapUrl) robots.push(`Sitemap: ${sitemapUrl}`, '')
+    fs.writeFileSync(path.join(outDir, 'robots.txt'), robots.join('\n'), 'utf-8')
+
+    // 纯静态托管没有服务端重定向，这份文件对 Netlify / Cloudflare Pages 有效；
+    // GitHub Pages 不支持，但留着不影响，也方便以后迁移。
+    const lines = redirects.map(([from, to]) => `${from}  ${to}  301`)
+    fs.writeFileSync(path.join(outDir, '_redirects'), lines.join('\n') + '\n', 'utf-8')
+  },
   cleanUrls: true,
   lastUpdated: true,
   markdown: {
@@ -148,6 +172,7 @@ export default defineConfig({
       { text: '路线图', link: '/roadmap/' },
       { text: '资源库', link: '/resources/' },
       { text: '电赛', link: '/contest/' },
+      { text: '全站索引', link: '/sitemap' },
     ],
     sidebar: {
       '/start/': [
@@ -158,6 +183,7 @@ export default defineConfig({
             { text: '怎么用', link: '/start/how-to-use' },
             { text: '环境准备', link: '/start/setup' },
             { text: '让搜索引擎收录', link: '/start/how-to-be-indexed' },
+            { text: '全站页面索引', link: '/sitemap' },
           ],
         },
       ],

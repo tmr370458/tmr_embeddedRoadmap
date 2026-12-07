@@ -120,6 +120,11 @@ features:
     <span class="entry-title">术语表</span>
     <span class="entry-desc">控制类常见名词与缩写的准确定义</span>
   </a>
+  <a class="entry-card" href="sitemap">
+    <span class="entry-num">ALL</span>
+    <span class="entry-title">全站页面索引</span>
+    <span class="entry-desc">按分区列出全部页面，附摘要与关键词过滤</span>
+  </a>
 </div>
 
 ## 最近更新
