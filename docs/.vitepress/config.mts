@@ -198,6 +198,7 @@ export default defineConfig({
             { text: 'C 语言', link: '/roadmap/c-language' },
             { text: 'C 语言细节与陷阱', link: '/roadmap/c-detail' },
             { text: '电路与数电', link: '/roadmap/circuit' },
+            { text: '常用器件与典型电路', link: '/roadmap/components' },
           ],
         },
         {
