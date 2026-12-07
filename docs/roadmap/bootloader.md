@@ -450,3 +450,5 @@ typedef struct {
 - [工程化能力](./engineering)：版本号管理与构建产物
 - [通信协议](./protocols)：OTA 走的串口 / 网络链路
 - [调试与排错](./debug)：HardFault 现场定位
+- [存储与文件系统](./storage)：升级包分区与掉电安全
+- [可靠性设计](./reliability)：升级失败后的回滚与安全模式

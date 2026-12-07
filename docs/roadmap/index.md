@@ -48,6 +48,8 @@ CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 O
 
 想往下钻调度器和同步机制，看 [RTOS 深入](./rtos-deep)。
 
+产品化的四件事在这一段补齐：数据怎么存（[存储与文件系统](./storage)）、电池怎么省（[低功耗设计](./low-power)）、出错怎么自愈（[可靠性设计](./reliability)）、设备怎么联网（[网络与物联网接入](./network)）。这四块是“能跑”和“能交付”的分界线。
+
 ### [阶段 3 · 工程与 Linux](./engineering)
 
 工程化（Git 工作流、CMake、单元测试、CI）、嵌入式 Linux（交叉编译、设备树、根文件系统）。

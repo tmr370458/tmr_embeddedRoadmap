@@ -213,8 +213,11 @@ export default defineConfig({
           items: [
             { text: '通信协议', link: '/roadmap/protocols' },
             { text: 'CAN 总线', link: '/roadmap/can' },
+            { text: '存储与文件系统', link: '/roadmap/storage' },
             { text: 'RTOS', link: '/roadmap/rtos' },
             { text: 'RTOS 深入', link: '/roadmap/rtos-deep' },
+            { text: '低功耗设计', link: '/roadmap/low-power' },
+            { text: '可靠性设计', link: '/roadmap/reliability' },
             { text: '底层机制', link: '/roadmap/low-level' },
             { text: 'Bootloader 与 OTA', link: '/roadmap/bootloader' },
             { text: '调试与排错', link: '/roadmap/debug' },
