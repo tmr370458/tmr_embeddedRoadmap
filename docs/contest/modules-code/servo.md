@@ -36,7 +36,7 @@ void servo_set_deg(servo_t *s, float deg)
     uint32_t us = (uint32_t)(s->min_us + (s->max_us - s->min_us) * ratio);
     __HAL_TIM_SET_COMPARE(s->htim, s->ch, us);
 }
-```
+```text
 
 ### 2.2 双轴云台 + 缓动
 
@@ -70,7 +70,7 @@ void gimbal_center(gimbal_t *g)
     servo_set_deg(&g->pan,  g->pan_deg);
     servo_set_deg(&g->tilt, g->tilt_deg);
 }
-```
+```text
 
 ## 逐行解释
 

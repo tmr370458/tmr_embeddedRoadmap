@@ -74,11 +74,98 @@ def check_description(files: set[str]) -> None:
             problems.append(f"{rel} 缺 description（影响搜索摘要与分享卡片）")
 
 
+ALLOWED_TYPE = {
+    "knowledge",
+    "guide",
+    "index",
+    "case",
+    "module",
+    "drill",
+    "reference",
+    "checklist",
+}
+ALLOWED_FREQ = {"high", "medium", "low"}
+MIN_WORDS = 300
+
+
+def frontmatter_of(text: str) -> dict[str, str]:
+    if not text.startswith("---"):
+        return {}
+    end = text.find("\n---", 3)
+    if end < 0:
+        return {}
+    out: dict[str, str] = {}
+    for line in text[3:end].splitlines():
+        m = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
+        if m:
+            out[m.group(1)] = m.group(2).strip()
+    return out
+
+
+def check_frontmatter(files: set[str]) -> None:
+    """字段完整性 + 取值合法性，防止新页漏标导致筛选和索引失效。"""
+    for rel in sorted(files):
+        path = ROOT / rel
+        text = path.read_text(encoding="utf-8")
+        front = frontmatter_of(text)
+        if "layout: home" in text[:400] or "layout: page" in text[:400]:
+            continue
+        if not front:
+            problems.append(f"{rel} 缺 frontmatter")
+            continue
+
+        typ = front.get("type", "").strip("\"'")
+        if typ and typ not in ALLOWED_TYPE:
+            problems.append(f"{rel} type 取值非法：{typ}")
+
+        stage = front.get("stage", "").strip("\"'")
+        if stage and not re.fullmatch(r"[0-3]", stage):
+            problems.append(f"{rel} stage 应为 0-3：{stage}")
+
+        # 训练页用「基础 / 进阶 / 综合」，其余页面用 1-3，两种都合法。
+        level = front.get("level", "").strip("\"'")
+        if level and not re.fullmatch(r"[1-3]|基础|进阶|综合", level):
+            problems.append(f"{rel} level 取值非法：{level}")
+
+        freq = front.get("frequency", "").strip("\"'")
+        if freq and freq not in ALLOWED_FREQ:
+            problems.append(f"{rel} frequency 取值非法：{freq}")
+
+        tags = front.get("tags", "")
+        if typ and typ not in {"index"} and not tags.strip():
+            problems.append(f"{rel} 缺 tags")
+
+        body = text.split("\n---", 1)[1] if "\n---" in text else ""
+        body = re.sub(r"(?ms)^```.*?^```", "", body)
+        body = re.sub(r"(?s)<svg.*?</svg>", "", body)
+        cjk = len(re.findall(r"[\u4e00-\u9fa5]", body))
+        # 索引页与被引用的小工具页允许短，其余页面防止空壳。
+        if typ not in {"index", "reference"} and cjk < MIN_WORDS:
+            problems.append(f"{rel} 正文过短（{cjk} 字，下限 {MIN_WORDS}），可能是空壳页")
+
+
+def check_code_fence(files: set[str]) -> None:
+    """代码块必须标语言，否则不会有高亮，也看不出是什么语言。"""
+    for rel in sorted(files):
+        in_fence = False
+        for lineno, line in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                if not in_fence:
+                    lang = line.strip()[3:].strip()
+                    if not lang:
+                        problems.append(f"{rel}:{lineno} 代码块缺语言标注")
+                    in_fence = True
+                else:
+                    in_fence = False
+
+
 def main() -> int:
     files = md_files()
     check_links(files)
     check_nav(files)
     check_description(files)
+    check_frontmatter(files)
+    check_code_fence(files)
     for p in problems:
         print(p)
     print(f"{'FAIL' if problems else 'OK'} · {len(files)} 页 · {len(problems)} 个问题")

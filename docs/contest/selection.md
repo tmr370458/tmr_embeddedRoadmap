@@ -89,7 +89,7 @@ tags: [选型, 电源, 主控]
 /* 分压比 1/11，ADC 12 位，参考 3.3V */
 float vbat = (float)adc_raw * 3.3f / 4095.0f * 11.0f;
 if (vbat < 6.8f) { led_warn(); speed_limit(0.6f); }
-```
+```text
 
 ## 选型决策树
 
@@ -101,7 +101,7 @@ if (vbat < 6.8f) { led_warn(); speed_limit(0.6f); }
         └─ 是 → 帧率 > 30fps 或要识别？
                 ├─ 否 → F407 + OpenMV
                 └─ 是 → H743/K230 + 双 MCU
-```
+```text
 
 ## 踩过的坑
 

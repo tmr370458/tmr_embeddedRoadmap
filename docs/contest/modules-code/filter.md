@@ -28,7 +28,7 @@ uint16_t adc_read_avg(uint8_t n)
     for (uint8_t i = 0; i < n; i++) sum += adc_read();
     return (uint16_t)(sum / n);
 }
-```
+```text
 
 **代价**：N 次采样时间。N=8 时噪声降到 1/√8 ≈ 35%，但延迟增加 8 个采样周期。
 
@@ -47,7 +47,7 @@ uint16_t median5(uint16_t *v)
 
     return t[2];
 }
-```
+```text
 
 **适合**：超声波跳变、视觉坐标偶发漂移、按键抖动。**不适合**：连续高频噪声（效果不如均值）。
 
@@ -73,7 +73,7 @@ float movavg_update(movavg_t *m, float x)
 
     return m->sum / (float)m->filled;
 }
-```
+```text
 
 **优点**：O(1) 更新，输出平滑。**缺点**：固定窗口带来固定延迟（约 WIN/2 个周期）。
 
@@ -88,13 +88,13 @@ float lpf_update(lpf_t *f, float x)
     f->y += f->alpha * (x - f->y);
     return f->y;
 }
-```
+```text
 
 截止频率与 `alpha` 的关系（采样周期 `Ts`）：
 
 ```text
 alpha = 2π·fc·Ts / (1 + 2π·fc·Ts)
-```
+```text
 
 经验值：控制环 200Hz 时，`alpha = 0.1~0.3`。**姿态角用 0.1，速度用 0.3**。
 
@@ -105,7 +105,7 @@ alpha = 2π·fc·Ts / (1 + 2π·fc·Ts)
 ```c
 /* 陀螺积分 + 加速度计修正 */
 angle = alpha * (angle + gyro * dt) + (1.0f - alpha) * acc_angle;
-```
+```text
 
 **本质**：高通（陀螺）+ 低通（加速度计）。`alpha = 0.98` 表示 98% 信陀螺。
 
@@ -132,7 +132,7 @@ float kf1_update(kf1_t *k, float z)
     k->p *= (1.0f - gain);
     return k->x;
 }
-```
+```text
 
 **什么时候值得用**：测量噪声大、且你有“系统不会突变”的先验（例如车距、温度、缓慢变化的电量）。调参就是调 `q/r`：`r` 大 → 更信模型、更平滑但更迟钝。
 
@@ -158,7 +158,7 @@ ADC 抖动（高斯）        → 8~16 次平均，或一阶低通
 IMU 角度漂 + 抖         → 互补滤波
 编码器速度毛刺          → 一阶低通（alpha 0.3）
 电量电压缓慢变化        → 一阶低通（alpha 0.02）
-```
+```text
 
 ## 最小验证方法
 

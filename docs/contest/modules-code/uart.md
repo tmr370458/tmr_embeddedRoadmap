@@ -16,7 +16,7 @@ tags: [串口, 协议, CRC]
 ┌──────┬──────┬─────┬─────┬──────┬─────────────┬───────────┐
 │ 0xAA │ 0x55 │ LEN │ SEQ │ TYPE │   PAYLOAD   │ CRC16 (LE)│
 └──────┴──────┴─────┴─────┴──────┴─────────────┴───────────┘
-```
+```text
 
 | 字段 | 长度 | 说明 |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ bool frame_send(uint8_t type, const uint8_t *payload, uint8_t len)
 
     return uart_send_dma(buf, n);       /* 非阻塞 */
 }
-```
+```text
 
 ## 接收端（逐字节状态机）
 
@@ -163,7 +163,7 @@ void frame_feed(frame_rx_t *r, uint8_t b)
     }
     }
 }
-```
+```text
 
 **关键**：校验失败也要回到 `R_H1`，让下一帧重新同步。**不要丢弃整个缓冲区**，否则连续两帧会一起丢。
 
@@ -174,7 +174,7 @@ void frame_feed(frame_rx_t *r, uint8_t b)
 static uint8_t last_seq;
 uint16_t lost = (uint8_t)(r->buf[0] - last_seq - 1);
 last_seq = r->buf[0];
-```
+```text
 
 丢包率是判断“线太长/波特率太高/中断太久”的直接依据，**调试时把它显示在 OLED 上**。
 
@@ -197,3 +197,7 @@ last_seq = r->buf[0];
 | 长度字段异常 | 干扰导致 LEN 变大 | 限定上限，超限重同步 |
 | 一帧错后面全错 | 校验失败没复位 | 失败回 `R_H1` |
 | DMA 半包 | 空闲中断时机不对 | 用 IDLE + 剩余计数计算长度 |
+
+## 原理补充
+
+帧协议本身只是约定，真正难的是它依赖的串口时序、DMA 与空闲中断机制。底层原理见 [通信协议](../../roadmap/protocols) 与 [STM32 外设](../../roadmap/stm32)。

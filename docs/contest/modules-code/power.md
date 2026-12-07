@@ -16,7 +16,7 @@ Vbat ──┬── R1 (100k) ──┬── ADC
       GND             R2 (10k)
                        │
                       GND
-```
+```text
 
 分压比 `k = (R1 + R2) / R2 = 11`，7.4V 电池 → 0.67V，落在 ADC 量程内。
 
@@ -29,7 +29,7 @@ float battery_voltage(uint16_t raw)
 {
     return (float)raw * VREF / ADC_FULL * DIV_RATIO;
 }
-```
+```text
 
 **两个必须做的校准**
 
@@ -53,7 +53,7 @@ float read_vbat(void)
     y += 0.05f * (v - y);       /* alpha=0.05，约 20 拍稳定 */
     return y;
 }
-```
+```text
 
 **采样时机**：避开 PWM 导通瞬间。在 PWM 关断中点触发 ADC，或至少在电机停的时候校准一次。
 
@@ -91,7 +91,7 @@ void power_task(void)
     case BAT_CRIT: speed_limit(0.4f); warn_beep();      break;
     }
 }
-```
+```text
 
 **阈值怎么定**：2S 锂电满电 8.4V，标称 7.4V，负载下低于 6.8V 基本跑不完一轮。**用你比赛时最大的负载测**，不要空载测。
 
@@ -116,7 +116,7 @@ if (current_a(raw) > 8.0f && ++over_cnt > 50) {
     motor_stop();
     state = ST_FAULT;
 }
-```
+```text
 
 **电机堵转时电流能到额定的 5~10 倍**，保护阈值按“最大正常电流 × 2”设。
 
@@ -126,7 +126,7 @@ if (current_a(raw) > 8.0f && ++over_cnt > 50) {
 电池 → 保险 → 总开关 → 降压(5V) → 主控 3.3V
                       └→ 舵机 5V（独立）
                       └→ 功率级（MOS 使能）
-```
+```text
 
 - **主控先上电，功率级后使能**：避免上电瞬间电机乱转
 - 舵机、电机、主控**分开供电**，单点共地
@@ -140,7 +140,7 @@ void power_on_sequence(void)
     HAL_Delay(200);
     HAL_GPIO_WritePin(PWR_EN_PORT, PWR_EN_PIN, GPIO_PIN_SET);
 }
-```
+```text
 
 ## 最小验证方法
 

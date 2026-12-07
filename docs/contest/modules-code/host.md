@@ -15,7 +15,7 @@ tags: [上位机, Python]
 ```bash
 python -m pip install pyserial pyqtgraph numpy PyQt5
 python host.py --port COM5 --baud 115200
-```
+```text
 
 Linux / macOS 端口换成 `/dev/ttyUSB0`、`/dev/tty.usbserial-*`。
 
@@ -217,7 +217,7 @@ def main():
 
 if __name__ == "__main__":
     main()
-```
+```text
 
 ## 固件端要配合的三件事
 
@@ -234,7 +234,7 @@ void on_frame(const uint8_t *body)      /* body[0]=SEQ, body[1]=TYPE */
         cmd_handle(cmd);                /* 复用 debug 页的文本解析 */
     }
 }
-```
+```text
 
 ## 没有 pyqtgraph 的退路
 

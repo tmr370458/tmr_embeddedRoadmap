@@ -39,7 +39,7 @@ float aim_calc(aim_pid_t *p, float target, float meas, float dt)
     if (out < -p->out_limit) out = -p->out_limit;
     return out;
 }
-```
+```text
 
 ### 6.2 增量式输出到舵机
 
@@ -58,7 +58,7 @@ void aim_track(int16_t tgt_x, int16_t tgt_y,
     g_tilt_deg = clampf(g_tilt_deg + dtilt, TILT_MIN, TILT_MAX);
     gimbal_move_to(&g_gimbal, g_pan_deg, g_tilt_deg, dt);
 }
-```
+```text
 
 ### 6.3 开环标定表（先拿基本分）
 
@@ -87,7 +87,7 @@ ang_t aim_lookup(float px, float py, float W, float H)
                      + (c.tilt * (1 - fx) + d.tilt * fx) * fy);
     return o;
 }
-```
+```text
 
 ### 6.4 双红点关联
 
@@ -106,7 +106,7 @@ int aim_pick_mine(const point_t *pts, int n, point_t prev_mine)
     }
     return best;
 }
-```
+```text
 
 ## 逐行解释
 

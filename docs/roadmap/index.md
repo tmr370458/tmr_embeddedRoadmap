@@ -14,7 +14,7 @@ flowchart TD
     B -.并行.-> E[电赛专题<br/>控制 / 电源 / 信号]
     C -.并行.-> E
     D --> F[投简历 / 实习]
-```
+```text
 
 ## 阶段划分逻辑
 
@@ -41,6 +41,8 @@ C 语言（指针、结构体、位运算、内存布局）+ 电路基础（欧�
 ### [阶段 2 · 系统](./rtos)
 
 通信协议（UART / I2C / SPI / CAN）、RTOS（任务、调度、同步）、底层机制（启动流程、链接脚本、Bootloader、OTA）。这一段决定你是“会点灯”还是“能干活”。
+
+CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 OTA](./bootloader)。
 
 配套的 [调试与排错](./debug) 一定要同步学：HardFault 定位、GDB、map 文件、栈溢出，这些是现场救命的技能。
 

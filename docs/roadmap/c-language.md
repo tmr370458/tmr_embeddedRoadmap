@@ -33,7 +33,7 @@ tags: [C语言, 指针, 内存]
 ```c
 volatile uint32_t * const GPIOA_ODR = (uint32_t *)0x40020014;
 *GPIOA_ODR |= (1u << 5);
-```
+```text
 
 `volatile` 告诉编译器：**每次都要真的读写这块内存，不许缓存到寄存器、不许删掉“看起来没用”的访问**。
 
@@ -48,7 +48,7 @@ int main(void) {
     while (flag == 0) { }   /* 编译器可能把 flag 读进寄存器,只读一次 */
     do_something();         /* 永远到不了这里 */
 }
-```
+```text
 
 开了 `-O2` 之后，`while (flag == 0)` 可能被编译成死循环。加 `volatile` 才对。
 
@@ -57,7 +57,7 @@ int main(void) {
 ```c
 volatile uint32_t counter;
 counter++;   /* 读-改-写三条指令,中断打断就丢数据 */
-```
+```text
 
 ### 位运算的四种基本操作
 
@@ -73,7 +73,7 @@ counter++;   /* 读-改-写三条指令,中断打断就丢数据 */
 ```c
 /* 清除 BIT[3:2] 再写入新值,不能直接赋值,否则会破坏其他位 */
 REG = (REG & ~(0x3u << 2)) | (value << 2);
-```
+```text
 
 这就是读-改-写。**如果这个寄存器在中断里也被改，就必须关中断或用位带/原子指令**。
 
@@ -100,7 +100,7 @@ void f(void) {
     int d = 1;      /* 栈,函数返回就没了 */
     static int e;   /* .bss */
 }
-```
+```text
 
 ### 结构体与对齐
 
@@ -110,7 +110,7 @@ struct bad {
     uint32_t b;   /* 偏移 4(中间补 3 字节) */
     uint8_t  c;   /* 偏移 8 */
 };                 /* sizeof = 12,不是 6 */
-```
+```text
 
 编译器为了访问效率会插入填充字节。两条实用规则：
 
@@ -123,7 +123,7 @@ typedef struct __attribute__((packed)) {
     uint16_t len;
     uint8_t  payload[64];
 } frame_t;
-```
+```text
 
 `packed` 的代价是部分架构上访问非对齐地址会变慢甚至触发异常。
 
@@ -155,7 +155,7 @@ void dispatch(const char *name, const char *arg) {
         }
     }
 }
-```
+```text
 
 这段代码后面会反复用到：串口命令、状态机、中断向量表本质上都是这个模式。
 
@@ -192,7 +192,7 @@ static inline bool ring_get(ring_t *r, uint8_t *byte)
     r->tail = (uint16_t)((r->tail + 1u) & (RING_SIZE - 1u));
     return true;
 }
-```
+```text
 
 三个容易错的点：
 

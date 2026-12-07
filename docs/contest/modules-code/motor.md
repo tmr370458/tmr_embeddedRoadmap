@@ -95,7 +95,7 @@ void chassis_drive(motor_t *l, motor_t *r, int16_t v, int16_t w)
     motor_set(l, v - w);
     motor_set(r, v + w);
 }
-```
+```text
 
 ### 1.2 编码器测速
 
@@ -117,7 +117,7 @@ float encoder_speed_rpm(TIM_HandleTypeDef *henc)
     /* 每 10ms 的脉冲数 → 每分钟转数 */
     return (float)delta / pulses_per_rev * (60000.0f / SPEED_DT_MS);
 }
-```
+```text
 
 ### 1.3 速度闭环
 
@@ -141,7 +141,7 @@ int16_t speed_loop(spd_pid_t *p, float target_rpm, float meas_rpm, float dt)
     if (out < -p->out_limit) out = -p->out_limit;
     return (int16_t)out;
 }
-```
+```text
 
 ## 逐行解释
 
@@ -183,3 +183,7 @@ int16_t speed_loop(spd_pid_t *p, float target_rpm, float meas_rpm, float dt)
 | 速度环高频抖动 | 测速噪声被放大 | 测速加一阶低通，或降 `kp` |
 | 低速时输出饱和 | M 法低速分辨率不足 | 改 20~50ms 采样，或换 T 法 |
 | 停车后还在滑 | 只关 PWM 没制动 | 停止时两方向脚都拉低 |
+
+## 原理补充
+
+定时器 PWM 模式、编码器接口模式、DMA 搬运这些外设细节，在 [STM32 外设](../../roadmap/stm32) 里讲；控制周期的选取见 [运动规划](./motion)。

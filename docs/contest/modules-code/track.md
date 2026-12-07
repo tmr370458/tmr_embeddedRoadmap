@@ -37,7 +37,7 @@ line_t line_scan(const uint8_t s[LINE_N])
 
     return r;
 }
-```
+```text
 
 ### 4.2 电磁循迹：差比和
 
@@ -54,7 +54,7 @@ float emag_error(uint16_t left, uint16_t right)
 
     return (l - r) / den;             /* -1 ~ +1 */
 }
-```
+```text
 
 ### 4.3 循迹控制
 
@@ -86,7 +86,7 @@ int16_t line_control(line_ctrl_t *c, line_t info, float dt)
     c->last_dir = (info.error > 0) ? 1 : -1;
     return (int16_t)w;    /* 直接作为差速角速度 */
 }
-```
+```text
 
 ## 逐行解释
 

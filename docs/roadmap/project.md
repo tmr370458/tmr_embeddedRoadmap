@@ -44,7 +44,7 @@ I2C 温度 ──► 每 100ms 轮询 ──────────────
                                     串口帧发送 (DMA)
                                               ▲
 串口命令接收 ◄── 空闲中断 + DMA ──────────────┘
-```
+```text
 
 ### 关键代码
 
@@ -80,7 +80,7 @@ void app_loop(void)
     if (g_tick - t_temp >= 100) { t_temp = g_tick;  task_temp();   }
     if (g_tick - t_send >= 10)  { t_send = g_tick;  task_report(); }
 }
-```
+```text
 
 ### 验收
 
@@ -108,7 +108,7 @@ app      任务调度、状态机
 control  速度环 / 位置环
 driver   电机、编码器、串口
 bsp      时钟、GPIO、定时器
-```
+```text
 
 **分层不是为了好看，是为了“换硬件时只改 bsp”。**
 
@@ -128,7 +128,7 @@ if (abs(o) >= 1000 && fabsf(rpm) < 20.0f) {
 } else {
     stall_cnt = 0;
 }
-```
+```text
 
 ### 验收
 
@@ -154,7 +154,7 @@ if (abs(o) >= 1000 && fabsf(rpm) < 20.0f) {
 │  Header    │  Sector 0  │  Sector 1  │  Sector N  │
 │ magic/ver  │  记录块     │  记录块     │  记录块     │
 └────────────┴────────────┴────────────┴────────────┘
-```
+```text
 
 ```c
 typedef struct __attribute__((packed)) {
@@ -176,7 +176,7 @@ bool log_append(const log_rec_t *rec)
     }
     return flash_write(addr, rec, sizeof(*rec));
 }
-```
+```text
 
 ### 三个必须做对的点
 
@@ -220,3 +220,11 @@ bool log_append(const log_rec_t *rec)
 | 温度读取偶发失败 | I2C 无超时 | 加超时和总线恢复 |
 | 上电行为不确定 | 全局变量没初始化 | 依赖 `.bss` 清零，别靠“碰巧是 0” |
 | 换板子就跑不起来 | 硬件相关代码散落各处 | 收敛到 bsp 层，只改一处 |
+
+## 在电赛里怎么用
+
+项目 2（电机闭环）和控制类赛题几乎是同一套东西。赛题会把三个项目压缩到几天里，但模块划分不变：
+
+- 整车或整摆的模块拆分与接入顺序：[代码模块库](../contest/modules-code/)
+- 从零到能比赛的排期：[备赛路线](../contest/prepare)
+- 按题训练：[训练题库](../contest/drills/)

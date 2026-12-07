@@ -61,7 +61,7 @@ void f(void) {
     static int c;   /* 函数内可见，只初始化一次，.bss */
     int d;          /* 每次调用重新创建，栈 */
 }
-```
+```text
 
 **延伸**：`static` 函数呢？只在当前文件可见，避免符号冲突。
 
@@ -72,7 +72,7 @@ char *bad(void) {
     char buf[16] = "hello";
     return buf;        /* 错：函数返回后栈帧失效 */
 }
-```
+```text
 
 改成 `static char buf[16]`、`malloc`，或由调用方传入缓冲区。
 
@@ -88,7 +88,7 @@ char *p  = "abc";   /* 指针：指向只读区，修改是 UB */
 
 sizeof(s) == 6;     /* 整个数组 */
 sizeof(p) == 8;     /* 指针本身（64 位） */
-```
+```text
 
 数组名在多数表达式里退化为指向首元素的指针，但 `sizeof`、`&`、`sizeof` 之外的初始化不会。
 
@@ -100,7 +100,7 @@ sizeof(p) == 8;     /* 指针本身（64 位） */
 int a[4];
 int *p = a;
 p + 1;    /* 地址加 sizeof(int)，不是加 1 字节 */
-```
+```text
 
 **延伸**：`void *` 能运算吗？标准不允许，GCC 扩展按 1 字节处理。
 
@@ -109,7 +109,7 @@ p + 1;    /* 地址加 sizeof(int)，不是加 1 字节 */
 ```c
 int *a[4];      /* 指针数组：4 个 int 指针 */
 int (*b)[4];    /* 数组指针：指向 4 个 int 的数组 */
-```
+```text
 
 **记忆法**：看 `[]` 和 `*` 谁先结合。
 
@@ -119,7 +119,7 @@ int (*b)[4];    /* 数组指针：指向 4 个 int 的数组 */
 typedef void (*handler_t)(int);
 handler_t table[4] = { on_a, on_b, on_c, on_d };
 table[2](42);
-```
+```text
 
 **用途**：回调、状态机、中断向量表、驱动 `file_operations`。
 
@@ -131,7 +131,7 @@ table[2](42);
 void alloc(char **p) {
     *p = malloc(16);   /* 修改调用方的指针本身 */
 }
-```
+```text
 
 **延伸**：什么时候需要二级指针？要修改指针的值（分配内存、链表头插入）时。
 
@@ -142,7 +142,7 @@ const char *p;         /* 指向的内容不可改 */
 char * const p;        /* 指针本身不可改 */
 const char * const p;  /* 都不可改 */
 char const *p;         /* 同第一种 */
-```
+```text
 
 **记忆法**：`const` 在 `*` 左边修饰内容，在右边修饰指针。
 
@@ -208,7 +208,7 @@ char const *p;         /* 同第一种 */
 ```c
 typedef unsigned int uint32_t;   /* 类型别名，编译器处理 */
 #define UINT32 unsigned int      /* 文本替换，预处理器处理 */
-```
+```text
 
 **延伸**：`typedef int *pint;` 和 `#define pint int *` 的区别？后者 `pint a, b;` 只有 `a` 是指针。
 
@@ -218,7 +218,7 @@ typedef unsigned int uint32_t;   /* 类型别名，编译器处理 */
 char s[] = "abc";
 sizeof(s) == 4;   /* 含 '\0'，编译期常量 */
 strlen(s) == 3;   /* 不含 '\0'，运行期计算 */
-```
+```text
 
 **延伸**：`sizeof` 是函数吗？不是，是运算符，编译期求值（VLA 除外）。
 
@@ -236,7 +236,7 @@ struct A {
     char  c;    /* 8 */
     short d;    /* 10–11 */
 };              /* sizeof = 12 */
-```
+```text
 
 ### 22. 怎么优化结构体大小
 
@@ -249,7 +249,7 @@ struct B {
     char  a;    /* 6 */
     char  c;    /* 7 */
 };              /* sizeof = 8 */
-```
+```text
 
 ### 23. #pragma pack(1) 的代价
 
@@ -265,7 +265,7 @@ struct {
     unsigned mode  : 3;
     unsigned value : 12;
 } cfg;
-```
+```text
 
 **延伸**：位域的坑？布局依赖编译器、不能取地址、跨平台不可移植。寄存器操作建议用位运算而不是位域。
 
@@ -276,7 +276,7 @@ struct A x, y;
 x = y;                    /* 可以，逐字节拷贝（含填充） */
 if (x == y) { }           /* 错，结构体不能直接比较 */
 memcmp(&x, &y, sizeof(x)); /* 有风险，填充字节内容不确定 */
-```
+```text
 
 ## 五、位运算
 
@@ -288,7 +288,7 @@ memcmp(&x, &y, sizeof(x)); /* 有风险，填充字节内容不确定 */
 #define CLR(x, n)     ((x) &= ~BIT(n))
 #define TGL(x, n)     ((x) ^=  BIT(n))
 #define GET(x, n)     (((x) >> (n)) & 1U)
-```
+```text
 
 **延伸**：宏为什么要加括号？`SET(a | b, 3)` 不加括号会算错。
 
@@ -296,7 +296,7 @@ memcmp(&x, &y, sizeof(x)); /* 有风险，填充字节内容不确定 */
 
 ```c
 reg = (reg & ~MASK) | (value << SHIFT);
-```
+```text
 
 先清掩码再或新值，避免影响其他位。
 
@@ -304,7 +304,7 @@ reg = (reg & ~MASK) | (value << SHIFT);
 
 ```c
 int is_pow2(unsigned x) { return x && !(x & (x - 1)); }
-```
+```text
 
 ### 29. 统计 1 的个数
 
@@ -314,7 +314,7 @@ int popcount(uint32_t x) {
     while (x) { x &= x - 1; n++; }
     return n;
 }
-```
+```text
 
 **延伸**：`x & (x-1)` 为什么能消掉最低位的 1？减 1 把最低位 1 变 0、后面的 0 变 1，与运算后只剩高位。
 
@@ -330,7 +330,7 @@ uint32_t swap32(uint32_t x) {
     return ((x & 0xFF000000) >> 24) | ((x & 0x00FF0000) >> 8)
          | ((x & 0x0000FF00) << 8)  | ((x & 0x000000FF) << 24);
 }
-```
+```text
 
 **延伸**：网络字节序是什么？大端。转换用 `htonl` / `ntohl`。
 
@@ -340,7 +340,7 @@ uint32_t swap32(uint32_t x) {
 
 ```text
 预处理(.i) → 编译(.s) → 汇编(.o) → 链接(elf)
-```
+```text
 
 | 阶段 | 工具 | 做什么 |
 | --- | --- | --- |
@@ -365,7 +365,7 @@ uint32_t swap32(uint32_t x) {
 #define XXX_H
 /* 内容 */
 #endif
-```
+```text
 
 或者 `#pragma once`。防止重复包含导致重定义。
 
@@ -416,7 +416,7 @@ uint32_t swap32(uint32_t x) {
 
 ```c
 if (x + 1 < x) { /* 处理溢出 */ }   /* 可能被优化掉 */
-```
+```text
 
 **对策**：用无符号数做溢出检查，或用 `__builtin_add_overflow`。
 
@@ -438,7 +438,7 @@ void *my_memcpy(void *dst, const void *src, size_t n) {
     while (n--) *d++ = *s++;
     return dst;
 }
-```
+```text
 
 **延伸**：和 `memmove` 的区别？后者处理重叠。
 
@@ -453,7 +453,7 @@ int rb_put(rb_t *r, uint8_t v) {
     if (n == r->t) return -1;
     r->buf[r->h] = v; r->h = n; return 0;
 }
-```
+```text
 
 **考点**：牺牲一个槽位区分空满、`volatile`、单生产者单消费者免锁。
 
@@ -469,7 +469,7 @@ uint16_t crc16(const uint8_t *d, size_t n) {
     }
     return crc;
 }
-```
+```text
 
 **延伸**：为什么用 CRC 不用校验和？CRC 对突发错误检测能力更强。
 
@@ -483,7 +483,7 @@ void reverse(char *s) {
         char t = s[i]; s[i] = s[n-1-i]; s[n-1-i] = t;
     }
 }
-```
+```text
 
 ### 44. atoi
 
@@ -500,7 +500,7 @@ int my_atoi(const char *s) {
     }
     return (int)(sign * v);
 }
-```
+```text
 
 **考点**：空格、符号、溢出、非法字符。
 
@@ -512,7 +512,7 @@ node_t *rev(node_t *h) {
     while (h) { node_t *n = h->next; h->next = p; p = h; h = n; }
     return p;
 }
-```
+```text
 
 ### 46. 状态机
 
@@ -526,7 +526,7 @@ st_t step(st_t s, int e) {
     default:   return IDLE;
     }
 }
-```
+```text
 
 **延伸**：状态多了怎么办？表驱动 `{状态, 事件} → {下一状态, 动作}`。
 
@@ -541,7 +541,7 @@ void *align_alloc(size_t size, size_t align) {
     ((void **)a)[-1] = p;
     return (void *)a;
 }
-```
+```text
 
 ### 48. 二分查找
 
@@ -555,7 +555,7 @@ int bsearch_int(const int *a, int n, int key) {
     }
     return -1;
 }
-```
+```text
 
 **考点**：`lo + (hi - lo) / 2` 防溢出。
 
@@ -566,7 +566,7 @@ uint32_t be32(uint32_t x) {
     return (x >> 24) | ((x >> 8) & 0xFF00)
          | ((x << 8) & 0xFF0000) | (x << 24);
 }
-```
+```text
 
 ### 50. 位图
 
@@ -574,7 +574,7 @@ uint32_t be32(uint32_t x) {
 void bitmap_set(uint8_t *m, int i) { m[i >> 3] |=  (1u << (i & 7)); }
 void bitmap_clr(uint8_t *m, int i) { m[i >> 3] &= ~(1u << (i & 7)); }
 int  bitmap_get(const uint8_t *m, int i) { return (m[i >> 3] >> (i & 7)) & 1; }
-```
+```text
 
 **用途**：任务就绪表、中断标志、大块状态标记。
 

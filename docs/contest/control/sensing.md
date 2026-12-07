@@ -69,7 +69,7 @@ while True:
     if blobs:
         b = max(blobs, key=lambda x: x.pixels())
         print(b.cx(), b.cy(), b.w(), b.h())
-```
+```text
 
 **验收**：目标移动时，串口输出的坐标单调跟随，不跳变、不丢帧超过 100ms。
 
@@ -103,7 +103,7 @@ uint8_t otsu_threshold(const uint8_t *gray, int n)
     }
     return best;
 }
-```
+```text
 
 **注意**：Otsu 假设画面里前景背景各占一定比例。纯白背景（没有目标）时阈值会乱跳，**必须同时判断目标面积**。
 
@@ -128,7 +128,7 @@ last = (int32_t)__HAL_TIM_GET_COUNTER(htim);
 
 float rpm = (float)delta / (PPR * 4.0f * GEAR)
           * (60000.0f / 10.0f);
-```
+```text
 
 **验收**：手转轮子，正转读数为正、反转读数为负；固定占空比下 10 次读数波动小于 5%。
 
@@ -146,7 +146,7 @@ float rpm = (float)delta / (PPR * 4.0f * GEAR)
 /* 互补滤波：alpha 越大越信陀螺 */
 angle = 0.98f * (angle + gyro_dps * dt)
       + 0.02f * acc_angle;
-```
+```text
 
 **验收**：静止 60 秒，角度漂移小于 1°；快速转动后回到原位，角度回零误差小于 2°。
 
@@ -162,7 +162,7 @@ angle = 0.98f * (angle + gyro_dps * dt)
 /* 超声波：发 10us 脉冲，测回波高电平宽度 */
 uint32_t us = pulse_width_us();
 float mm = us * 0.343f / 2.0f;   /* 声速 343m/s，往返除以 2 */
-```
+```text
 
 **验收**：对固定挡板连续测 20 次，标准差小于 5mm（激光）或 20mm（超声波）。
 
@@ -192,7 +192,7 @@ if (limit_hit()) {
     motor_stop();
     state = ST_FAULT;
 }
-```
+```text
 
 **验收**：手动触发限位，输出在一个控制周期内归零。
 

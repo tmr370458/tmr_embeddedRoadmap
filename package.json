@@ -8,7 +8,10 @@
     "dev": "vitepress dev docs",
     "build": "vitepress build docs",
     "preview": "vitepress preview docs",
-    "check:links": "node tools/check_links.mjs"
+    "check:links": "node tools/check_links.mjs",
+    "lint:punct": "python tools/lint_punct.py",
+    "check:docs": "python tools/check_docs.py",
+    "check": "python tools/lint_punct.py && python tools/check_docs.py"
   },
   "devDependencies": {
     "@braintree/sanitize-url": "^7.1.2",

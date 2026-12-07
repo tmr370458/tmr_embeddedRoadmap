@@ -73,7 +73,7 @@ features:
   <a class="entry-card" href="contest/problems">
     <span class="entry-num">02</span>
     <span class="entry-title">真题库</span>
-    <span class="entry-desc">2001–2025 + 18 道精讲</span>
+    <span class="entry-desc">2001–2025 控制类题目，重点年份逐题精讲</span>
   </a>
   <a class="entry-card" href="contest/cases/">
     <span class="entry-num">03</span>
@@ -83,7 +83,7 @@ features:
   <a class="entry-card" href="contest/modules-code/">
     <span class="entry-num">04</span>
     <span class="entry-title">代码模块库</span>
-    <span class="entry-desc">15 组可运行代码与排错表</span>
+    <span class="entry-desc">15 个代码模块 + 排错与调参方法</span>
   </a>
   <a class="entry-card" href="contest/prepare">
     <span class="entry-num">05</span>
@@ -99,6 +99,26 @@ features:
     <span class="entry-num">07</span>
     <span class="entry-title">训练题库</span>
     <span class="entry-desc">定速 / 定点 / 定角 / 定轨迹</span>
+  </a>
+</div>
+
+## 资源与索引
+
+<div class="entry-grid">
+  <a class="entry-card" href="resources/">
+    <span class="entry-num">LIB</span>
+    <span class="entry-title">资源库</span>
+    <span class="entry-desc">教程、手册、视频与工具，按语言 / 类型 / 阶段 / 难度筛选</span>
+  </a>
+  <a class="entry-card" href="contest/tags">
+    <span class="entry-num">TAG</span>
+    <span class="entry-title">标签索引</span>
+    <span class="entry-desc">按主题横向检索全站页面</span>
+  </a>
+  <a class="entry-card" href="contest/glossary">
+    <span class="entry-num">TERM</span>
+    <span class="entry-title">术语表</span>
+    <span class="entry-desc">控制类常见名词与缩写的准确定义</span>
   </a>
 </div>
 

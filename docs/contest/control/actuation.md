@@ -22,7 +22,7 @@ tags: [执行, 电机, 舵机, 机械]
 ```c
 if (pwm > 0 && pwm < DEAD_ZONE) pwm = DEAD_ZONE;
 if (pwm < 0 && pwm > -DEAD_ZONE) pwm = -DEAD_ZONE;
-```
+```text
 
 不做补偿，小误差时电机不动，PID 积分越积越大，一动就冲。
 
@@ -33,7 +33,7 @@ if (pwm < 0 && pwm > -DEAD_ZONE) pwm = -DEAD_ZONE;
 ```c
 /* 50Hz，0.5ms~2.5ms 对应 0~180°，但每个舵机都要实测 */
 ccr = (uint32_t)(min_us + (max_us - min_us) * deg / 180.0f);
-```
+```text
 
 三条硬规矩：
 
@@ -49,7 +49,7 @@ ccr = (uint32_t)(min_us + (max_us - min_us) * deg / 180.0f);
 两轴：pan 水平、tilt 俯仰
 顺序：先 pan 后 tilt，或同时但各自独立限速
 重心：必须过两轴交点，否则舵机持续出力发热
-```
+```text
 
 配重做不好，表现为“静止时舵机嗡嗡响、发热、角度慢慢下垂”。**这不是 PID 问题，是机械问题。**
 
@@ -68,7 +68,7 @@ ccr = (uint32_t)(min_us + (max_us - min_us) * deg / 180.0f);
 ```c
 /* 简单的梯形加速：每步允许的最大速度随步数增加 */
 speed = min(speed_max, speed + accel_per_step);
-```
+```text
 
 ## 无刷电机（选学）
 

@@ -27,7 +27,7 @@ int16_t upright_calc(upright_t *u, float angle, float gyro_dps)
     if (out < -u->out_limit) out = -u->out_limit;
     return (int16_t)out;
 }
-```
+```text
 
 ### 7.2 速度环 + 串级
 
@@ -62,7 +62,7 @@ void balance_step(float angle, float gyro_dps,
     motor_set(&g_motor_l, (int16_t)out);
     motor_set(&g_motor_r, (int16_t)out);
 }
-```
+```text
 
 ### 7.3 起立与保护
 
@@ -99,7 +99,7 @@ void balance_task(float angle, float gyro, float speed, float dt)
         break;
     }
 }
-```
+```text
 
 ## 逐行解释
 
