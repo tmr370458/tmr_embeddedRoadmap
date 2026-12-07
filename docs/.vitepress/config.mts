@@ -218,6 +218,8 @@ export default defineConfig({
             { text: 'RTOS 深入', link: '/roadmap/rtos-deep' },
             { text: '低功耗设计', link: '/roadmap/low-power' },
             { text: '可靠性设计', link: '/roadmap/reliability' },
+            { text: '信号处理与标定', link: '/roadmap/signal' },
+            { text: '控制算法进阶', link: '/roadmap/control' },
             { text: '底层机制', link: '/roadmap/low-level' },
             { text: 'Bootloader 与 OTA', link: '/roadmap/bootloader' },
             { text: '调试与排错', link: '/roadmap/debug' },
