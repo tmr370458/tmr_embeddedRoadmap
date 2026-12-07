@@ -128,7 +128,7 @@ features:
   <a class="entry-card" href="courses/">
     <span class="entry-num">COURSE</span>
     <span class="entry-title">课程</span>
-    <span class="entry-desc">RTOS 12 讲、Linux 16 讲，按周推进的完整教学计划</span>
+    <span class="entry-desc">STM32 10 讲、RTOS 12 讲、Bootloader 8 讲、Linux 16 讲</span>
   </a>
 </div>
 

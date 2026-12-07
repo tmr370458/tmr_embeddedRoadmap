@@ -258,7 +258,9 @@ export default defineConfig({
           text: '课程',
           items: [
             { text: '课程总览', link: '/courses/' },
+            { text: 'STM32 外设课 · 10 讲', link: '/courses/stm32' },
             { text: 'RTOS 系统课 · 12 讲', link: '/courses/rtos' },
+            { text: 'Bootloader 实战 · 8 讲', link: '/courses/bootloader' },
             { text: 'Linux 系统课 · 16 讲', link: '/courses/linux' },
           ],
         },
