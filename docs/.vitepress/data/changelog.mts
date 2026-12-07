@@ -10,6 +10,13 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-07',
+    title: '阶段 3 补三页：工具链、系统编程、性能分析',
+    desc: '新增交叉编译与工具链（三元组、sysroot、Buildroot/Yocto）、Linux 系统编程（进程线程、IPC、epoll、信号、守护进程）、性能分析（ftrace、perf、strace、内存问题），阶段 3 从 3 页扩到 6 页并重排为五个主题。',
+    url: '/roadmap/toolchain',
+    tag: '路线图',
+  },
+  {
+    date: '2026-12-07',
     title: '补 CAN 与 Bootloader 两页，打通主线与电赛的双向引用',
     desc: '新增 CAN 总线（位定时、仲裁、错误处理、CAN FD）与 Bootloader/OTA（分区、跳转、校验、A/B 回滚、断点续传）；主线各页加「在电赛里怎么用」，模块库回指原理页；修 404 的 base 路径、补齐案例踩坑记录，校验脚本新增 frontmatter 与代码块检查。',
     url: '/roadmap/can',

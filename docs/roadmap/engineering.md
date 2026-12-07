@@ -218,3 +218,11 @@ void test_pid_saturates(void)
 | 调试断点打不上 | 优化等级太高 | 调试构建用 `-O0 -g3` |
 | 日志太多拖慢系统 | 同步打印阻塞 | 分级 + 缓冲 + DMA 输出 |
 | 崩溃后没有现场 | 没存 core / 没存 fault 信息 | 加 assert 钩子和 Flash 黑匣子 |
+
+## 往下延伸
+
+工程化是“把活干完”，后面三块是“把活干对”：
+
+- [交叉编译与工具链](./toolchain)：工具链、sysroot、Buildroot 与 Yocto
+- [Linux 系统编程](./system-programming)：进程线程、IPC、epoll
+- [性能分析](./profiling)：perf、ftrace、内存问题定位

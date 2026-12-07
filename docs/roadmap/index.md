@@ -52,7 +52,17 @@ CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 O
 
 工程化（Git 工作流、CMake、单元测试、CI）、嵌入式 Linux（交叉编译、设备树、根文件系统）。
 
-驱动是这一阶段的深水区，单独成页：[Linux 驱动开发](./linux-driver)。
+这一阶段分五块，按依赖顺序排：
+
+| 主题 | 页面 | 解决什么 |
+| --- | --- | --- |
+| 工程化 | [工程化能力](./engineering) | Git、CMake、单测、CI |
+| 构建 | [交叉编译与工具链](./toolchain) | 工具链、sysroot、Buildroot |
+| 用户态 | [Linux 系统编程](./system-programming) | 进程线程、IPC、epoll、信号 |
+| 内核态 | [Linux 驱动开发](./linux-driver) | 字符设备、设备树、platform |
+| 收尾 | [性能分析](./profiling) | perf、ftrace、strace、内存问题 |
+
+前两块决定“能不能把程序编到板子上跑”，中间两块决定“能不能写出稳定服务”，最后一块决定“出了问题能不能定位”。
 
 ## 电赛
 

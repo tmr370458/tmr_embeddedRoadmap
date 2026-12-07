@@ -199,7 +199,10 @@ export default defineConfig({
           items: [
             { text: '工程化能力', link: '/roadmap/engineering' },
             { text: '嵌入式 Linux', link: '/roadmap/embedded-linux' },
+            { text: '交叉编译与工具链', link: '/roadmap/toolchain' },
+            { text: 'Linux 系统编程', link: '/roadmap/system-programming' },
             { text: 'Linux 驱动开发', link: '/roadmap/linux-driver' },
+            { text: '性能分析', link: '/roadmap/profiling' },
           ],
         },
       ],
