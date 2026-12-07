@@ -228,6 +228,8 @@ export default defineConfig({
             { text: '交叉编译与工具链', link: '/roadmap/toolchain' },
             { text: 'Linux 系统编程', link: '/roadmap/system-programming' },
             { text: 'Linux 驱动开发', link: '/roadmap/linux-driver' },
+            { text: '初始化与启动优化', link: '/roadmap/systemd' },
+            { text: '网络与物联网接入', link: '/roadmap/network' },
             { text: '性能分析', link: '/roadmap/profiling' },
           ],
         },

@@ -306,3 +306,5 @@ slabtop      ：看 slab 占用
 - [Linux 系统编程](./system-programming)：被分析的程序长什么样
 - [调试与排错](./debug)：HardFault、栈溢出这类崩溃问题
 - [嵌入式 Linux](./embedded-linux)：内核配置与裁剪
+- [初始化系统与启动优化](./systemd)：启动时间是性能分析的第一个战场
+- [网络与物联网接入](./network)：长跑之后的内存与连接泄漏

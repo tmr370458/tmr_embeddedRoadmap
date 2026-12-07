@@ -361,3 +361,5 @@ WantedBy=multi-user.target
 - [交叉编译与工具链](./toolchain)：把程序编到板子上跑
 - [性能分析](./profiling)：程序跑起来之后怎么找瓶颈
 - [嵌入式 Linux](./embedded-linux)：内核侧与用户侧的边界
+- [初始化系统与启动优化](./systemd)：进程是谁拉起来的、怎么管
+- [网络与物联网接入](./network)：epoll 拿来写什么

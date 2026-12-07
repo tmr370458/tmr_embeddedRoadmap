@@ -217,3 +217,5 @@ perf top                        # 热点
 字符设备、设备树匹配、platform 框架、自旋锁与中断上下半部，这些驱动细节单独成页：[Linux 驱动开发](./linux-driver)。
 
 工具链与 sysroot 的细节见 [交叉编译与工具链](./toolchain)，用户态程序的写法见 [Linux 系统编程](./system-programming)。
+
+内核把控制权交给 PID 1 之后，服务怎么按依赖顺序起来、开机时间怎么压下去，见 [初始化系统与启动优化](./systemd)；设备要联网上报，见 [网络与物联网接入](./network)。
