@@ -71,7 +71,7 @@ float pid_pos_calc(pid_pos_t *p, float target, float meas, float dt)
     if (out < -p->out_max) out = -p->out_max;
     return out;
 }
-```text
+```
 
 **适合**：速度环、位置环、舵机角度环，输出直接是 PWM/角度。
 
@@ -100,7 +100,7 @@ float pid_inc_calc(pid_inc_t *p, float target, float meas)
 /* 使用：输出本身要限幅 */
 g_angle += pid_inc_calc(&pid, target, meas);
 g_angle = clampf(g_angle, MIN_ANGLE, MAX_ANGLE);
-```text
+```
 
 **适合**：舵机云台、步进位置、需要“无扰切换”的场合。**增量式天然没有积分饱和**，但输出累加器要限幅。
 
@@ -119,7 +119,7 @@ g_angle = clampf(g_angle, MIN_ANGLE, MAX_ANGLE);
 ```c
 /* 微分只对测量值求导，不对误差求导 */
 float d = (meas - p->prev_meas) / dt;
-```text
+```
 
 目标阶跃时，`d(err)/dt` 会出现一个巨大的尖峰，直接把输出打到限幅。**微分先行**是标配。
 
@@ -130,7 +130,7 @@ float d = (meas - p->prev_meas) / dt;
 if (!(out >= out_max && err > 0) && !(out <= -out_max && err < 0)) {
     p->integral += err * dt;
 }
-```text
+```
 
 更简单的做法是积分限幅（`int_max`），但**限幅挡不住“退出饱和要很久”**。条件积分 + 限幅一起用最稳。
 
@@ -140,7 +140,7 @@ if (!(out >= out_max && err > 0) && !(out <= -out_max && err < 0)) {
 /* 误差很大时不积分，避免起步阶段积分爆掉 */
 if (fabsf(err) < INT_SEPARATE_TH)
     p->integral += err * dt;
-```text
+```
 
 适合大范围位置控制（云台从一端扫到另一端）。阈值取“误差的 20%~30%”。
 
@@ -179,14 +179,14 @@ if (fabsf(err) < INT_SEPARATE_TH)
 2. 固定内环参数，外环从 P 开始
 3. 外环加 I，消稳态误差
 4. 两环都稳定后，再考虑前馈
-```text
+```
 
 频率关系：
 
 ```text
 内环频率 ≥ 5 × 外环频率
 控制周期 ≥ 10 × 传感器延迟
-```text
+```
 
 不满足就先降外环频率，别硬调参数。
 

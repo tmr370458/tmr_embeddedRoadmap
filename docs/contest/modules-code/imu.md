@@ -44,7 +44,7 @@ bool imu_read_raw(I2C_HandleTypeDef *hi2c, imu_raw_t *out)
     out->gz = gz / GYRO_LSB_PER_DPS;
     return true;
 }
-```text
+```
 
 ### 3.2 零偏校准
 
@@ -73,7 +73,7 @@ void imu_calibrate(I2C_HandleTypeDef *hi2c)
     gyro_bias[1] = sum[1] / n;
     gyro_bias[2] = sum[2] / n;
 }
-```text
+```
 
 ### 3.3 互补滤波
 
@@ -104,7 +104,7 @@ void imu_update(imu_t *imu, const imu_raw_t *r, float dt)
     imu->roll  = imu->alpha * (imu->roll  + gr * dt)
                + (1.0f - imu->alpha) * acc_roll(r);
 }
-```text
+```
 
 ## 逐行解释
 

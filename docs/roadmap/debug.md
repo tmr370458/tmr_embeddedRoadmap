@@ -35,7 +35,7 @@ tags: [调试, HardFault, GDB, 排错]
 4. 下载/启动 BOOT 引脚、向量表、能否停在 main
 5. 外设     寄存器有没有被写进去，时钟使能了吗
 6. 代码     逻辑、时序、并发
-```text
+```
 
 **80% 的“玄学问题”在前三步。** 一上来就单步调试代码，是最慢的路径。
 
@@ -66,7 +66,7 @@ void hardfault_report(uint32_t *frame)
     /* 在这里打断点，用 map 文件/反汇编把 pc 翻译成函数名 */
     for (;;) { }
 }
-```text
+```
 
 同时读两个状态寄存器，能立刻区分原因：
 
@@ -88,7 +88,7 @@ void hardfault_dump(void)
     volatile uint32_t bfar  = SCB->BFAR;
     (void)cfsr; (void)hfsr; (void)mmfar; (void)bfar;
 }
-```text
+```
 
 **典型对应**
 
@@ -114,7 +114,7 @@ arm-none-eabi-gdb build/firmware.elf
 (gdb) load
 (gdb) break main
 (gdb) continue
-```text
+```
 
 常用命令：
 
@@ -135,7 +135,7 @@ arm-none-eabi-gdb build/firmware.elf
 arm-none-eabi-size build/firmware.elf
 #    text    data     bss     dec     hex
 #   24512    1024    8192   33728    83c0
-```text
+```
 
 - `text`：Flash 中的代码 + 常量
 - `data`：有初值的全局变量（占用 Flash 和 RAM）
@@ -147,7 +147,7 @@ arm-none-eabi-size build/firmware.elf
 
 ```bash
 arm-none-eabi-nm --size-sort -S build/firmware.elf | tail -20
-```text
+```
 
 ### 栈溢出：最隐蔽的一类 bug
 
@@ -168,7 +168,7 @@ uint32_t stack_used_words(const uint32_t *base, uint32_t words)
     while (i < words && base[i] == STACK_PATTERN) i++;
     return words - i;
 }
-```text
+```
 
 **FreeRTOS 项目直接用 `uxTaskGetStackHighWaterMark()`**，不要自己造。
 
@@ -189,7 +189,7 @@ uint32_t stack_used_words(const uint32_t *base, uint32_t words)
 3. 最近改了什么？          回退到上一个可用版本，二分定位
 4. 是数据错还是控制流错？  数据错查内存/并发；控制流错查栈/函数指针
 5. 能否缩小到最小复现？    能，就已经解决了 80%
-```text
+```
 
 **“偶发”通常不是随机，而是某个条件很少同时满足。** 找到那个条件，问题就变成必现。
 

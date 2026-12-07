@@ -37,7 +37,7 @@ tags: [Git, CMake, 单元测试, CI]
 ✗  "修复 bug"            ← 哪个 bug
 ✓  "uart: 修复 DMA 重装后计数器未复位"
 ✓  "adc: 增加 4 通道扫描模式"
-```text
+```
 
 分支策略对个人项目够用的简化版：
 
@@ -45,7 +45,7 @@ tags: [Git, CMake, 单元测试, CI]
 main   ──●────●────●────●──►  始终可编译、可烧录
           \      /
 feature    ●────●              单个功能或修复
-```text
+```
 
 **关键习惯**：提交前一定编译一遍。历史上“提交了编译不过的代码”浪费的时间远超想象。
 
@@ -79,7 +79,7 @@ target_link_options(${PROJECT_NAME}.elf PRIVATE
     -Wl,-Map=${PROJECT_NAME}.map
     -nostartfiles
 )
-```text
+```
 
 `-ffunction-sections -fdata-sections` 配合 `--gc-sections` 能**删掉未使用的函数**，省 Flash 非常有效。
 
@@ -100,7 +100,7 @@ arm-none-eabi-gdb build/firmware.elf
 (gdb) load
 (gdb) break main
 (gdb) continue
-```text
+```
 
 常用命令：
 
@@ -134,7 +134,7 @@ void HardFault_Handler(void)
         "b hardfault_dump\n"
     );
 }
-```text
+```
 
 `CFSR` 的每一位都对应具体原因，查手册 RM 的“Fault 状态寄存器”章节。
 
@@ -158,7 +158,7 @@ int control_step(const hal_t *hal, int target, int current)
     hal->set_pwm((uint8_t)out);
     return out;
 }
-```text
+```
 
 PC 上测的时候传一个假 `hal_t`,验证控制逻辑，不用上板子。
 
@@ -169,7 +169,7 @@ void test_pid_saturates(void)
     int out = control_step(&fake, 1000, 0);
     TEST_ASSERT_EQUAL(100, out);     /* 必须限幅 */
 }
-```text
+```
 
 ### CI 做什么
 
@@ -186,7 +186,7 @@ void test_pid_saturates(void)
 
 - name: Size
   run: arm-none-eabi-size build/firmware.elf
-```text
+```
 
 关键价值：**每次 push 都验证能编译**。固件项目的 CI 还要检查 Flash/RAM 占用有没有暴涨，防止某次提交悄悄把 RAM 撑爆。
 

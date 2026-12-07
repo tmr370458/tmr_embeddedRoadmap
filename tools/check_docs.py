@@ -148,14 +148,21 @@ def check_code_fence(files: set[str]) -> None:
     """代码块必须标语言，否则不会有高亮，也看不出是什么语言。"""
     for rel in sorted(files):
         in_fence = False
+        fence = "```"
         for lineno, line in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1):
             if line.lstrip().startswith("```"):
+                stripped = line.strip()
                 if not in_fence:
-                    lang = line.strip()[3:].strip()
+                    lang = stripped[3:].strip()
                     if not lang:
                         problems.append(f"{rel}:{lineno} 代码块缺语言标注")
                     in_fence = True
+                    fence = stripped.split(" ")[0].rstrip("abcdefghijklmnopqrstuvwxyz-+#")
                 else:
+                    # 结束围栏必须与开始围栏长度一致且不带语言，
+                    # 否则后面的正文会被整个吞进代码块。
+                    if stripped != fence:
+                        problems.append(f"{rel}:{lineno} 结束围栏必须写成裸的 ```")
                     in_fence = False
 
 

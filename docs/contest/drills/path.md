@@ -19,7 +19,7 @@ tags: [轨迹, 路径]
 /* 航向修正：左右轮里程差越大，转向量越大 */
 float heading_err = (dist_l - dist_r) * KH;
 chassis_drive(&ml, &mr, base_speed, (int16_t)heading_err);
-```text
+```
 
 **验收**
 
@@ -39,7 +39,7 @@ chassis_drive(&ml, &mr, base_speed, (int16_t)heading_err);
 /* 轮距 B，半径 R：内外轮速度比 */
 float v_in  = v * (1.0f - B / (2.0f * R));
 float v_out = v * (1.0f + B / (2.0f * R));
-```text
+```
 
 **验收**
 
@@ -58,7 +58,7 @@ float v_out = v * (1.0f + B / (2.0f * R));
 ```text
 STRAIGHT(1000) → TURN(90) → STRAIGHT(600) → TURN(90)
               → STRAIGHT(1000) → TURN(90) → STRAIGHT(600) → TURN(90)
-```text
+```
 
 **验收**
 
@@ -79,7 +79,7 @@ STRAIGHT(1000) → TURN(90) → STRAIGHT(600) → TURN(90)
 /* 左圆 → 右圆：转向量从 -w 平滑过渡到 +w */
 if (now - switch_ms > 100)
     w = ramp_toward(w, target_w, 20.0f);
-```text
+```
 
 **验收**
 
@@ -99,7 +99,7 @@ if (now - switch_ms > 100)
 循迹线程：偏差 → PD → 差速
 决策线程：检测到 all_black → 置位 cross 事件
 状态机：在 cross 事件后 300ms 内完成转向
-```text
+```
 
 **验收**
 

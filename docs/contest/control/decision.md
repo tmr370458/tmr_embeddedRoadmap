@@ -35,7 +35,7 @@ float pid_calc(pid_t *p, float target, float meas, float dt)
     if (out < -p->out_max) out = -p->out_max;
     return out;
 }
-```text
+```
 
 三个工程细节：
 
@@ -49,7 +49,7 @@ float pid_calc(pid_t *p, float target, float meas, float dt)
 目标速度 ──► 速度环 ──► 目标倾角 ──► 直立环 ──► PWM
               ▲                        ▲
            编码器                     IMU
-```text
+```
 
 外环慢、管稳态；内环快、管抗扰。**两个环的时间尺度至少差 3 倍**，否则会互相打架。
 
@@ -122,7 +122,7 @@ void fsm_step(fsm_t *f, const event_t *ev)
         break;
     }
 }
-```text
+```
 
 **每个状态都要有超时退出**。没有超时的状态机，传感器一卡就永远停在那里。
 
@@ -146,7 +146,7 @@ void fsm_step(fsm_t *f, const event_t *ev)
 /* 1. 直线：保持航向，走到目标距离 */
 /* 2. 圆弧：左右轮速差 v*(1 ± B/(2R)) */
 /* 3. 航点：到点切换下一个目标，带减速距离 */
-```text
+```
 
 到位判据用「距离 + 角度」双条件，**不要只看距离**，否则车会斜着停在点上。
 
@@ -154,7 +154,7 @@ void fsm_step(fsm_t *f, const event_t *ev)
 
 ```c
 if (now - last >= period) { last = now; task(); }
-```text
+```
 
 无符号减法处理溢出；每个任务执行时间必须远小于周期；**禁止在任务里 `HAL_Delay`**。
 

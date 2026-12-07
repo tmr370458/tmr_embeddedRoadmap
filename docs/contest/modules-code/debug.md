@@ -32,7 +32,7 @@ void task_ui(void)
     float ch[3] = {g_target, g_actual, g_output};
     telemetry_send(ch, 3);
 }
-```text
+```
 
 ### 9.2 下行：调参命令
 
@@ -74,7 +74,7 @@ void uart_rx_isr(uint8_t byte)
         g_len = 0;                    /* 超长直接丢弃 */
     }
 }
-```text
+```
 
 ### 9.3 日志：只记状态变化
 
@@ -108,7 +108,7 @@ void log_dump(void)
         g_log_tail = (g_log_tail + 1) % 64;
     }
 }
-```text
+```
 
 ## 逐行解释
 

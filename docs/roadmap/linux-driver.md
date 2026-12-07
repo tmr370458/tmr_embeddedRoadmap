@@ -25,7 +25,7 @@ VFS 层        struct file_operations
 子系统        gpio / i2c / spi / input / iio 提供的 API
                  │
 硬件          寄存器 / 时序 / 中断
-```text
+```
 
 **排查问题永远沿着这张图上下走**：从应用异常查到寄存器，或者从硬件报错回溯到应用现象。
 
@@ -96,7 +96,7 @@ static void __exit demo_exit(void)
 module_init(demo_init);
 module_exit(demo_exit);
 MODULE_LICENSE("GPL");
-```text
+```
 
 **延伸**：为什么必须用 `copy_to_user`，不能直接 `memcpy`？
 
@@ -126,7 +126,7 @@ device_create(demo_class, NULL, devno, NULL, "demo");
 /* 卸载时反向 */
 device_destroy(demo_class, devno);
 class_destroy(demo_class);
-```text
+```
 
 **延伸**：为什么有了 `/dev/demo` 还是要查主次设备号？
 
@@ -158,7 +158,7 @@ static long demo_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
         return -ENOTTY;
     }
 }
-```text
+```
 
 **延伸**：`_IOW` 和 `_IOR` 的区别？
 
@@ -190,7 +190,7 @@ static ssize_t demo_read(struct file *f, char __user *ubuf,
 /* 中断或别的地方 */
 data_ready = 1;
 wake_up_interruptible(&demo_wq);
-```text
+```
 
 **延伸**：为什么用 `wait_event_interruptible` 而不是 `wait_event`？
 
@@ -241,7 +241,7 @@ myled: led@40000000 {
     interrupt-parent = <&gpioc>;
     interrupts = <13 IRQ_TYPE_EDGE_RISING>;
 };
-```text
+```
 
 ```c
 /* 驱动 */
@@ -250,7 +250,7 @@ static const struct of_device_id myled_of_match[] = {
     { }
 };
 MODULE_DEVICE_TABLE(of, myled_of_match);
-```text
+```
 
 **延伸**：节点存在但 `probe` 没进，先查什么？
 
@@ -282,7 +282,7 @@ of_property_read_string(np, "label", &label);
 /* 读 GPIO：新版用 descriptor 接口 */
 struct gpio_desc *reset;
 reset = devm_gpiod_get(&pdev->dev, "reset", GPIOD_OUT_LOW);
-```text
+```
 
 **延伸**：`of_property_read_u32` 失败常见原因？
 
@@ -302,7 +302,7 @@ platform_driver  →  负责"发现硬件、申请资源、初始化"
         └─ probe() 里注册 cdev / 创建 class / 申请中断
                  │
                  └─ 对用户暴露 /dev/xxx
-```text
+```
 
 **答**：platform 是**总线模型**，解决“驱动怎么和硬件配对”；字符设备是**用户接口**，解决“应用怎么访问”。一个驱动通常两者都用。
 
@@ -348,7 +348,7 @@ static int mydrv_probe(struct platform_device *pdev)
     dev_info(&pdev->dev, "probed, irq=%d\n", irq);
     return 0;
 }
-```text
+```
 
 **延伸**：`devm_` 系列的好处？
 
@@ -369,7 +369,7 @@ u32 v = readl(res->start);
 /* 正确 */
 void __iomem *base = devm_ioremap_resource(&pdev->dev, res);
 u32 v = readl(base + OFFSET);
-```text
+```
 
 **延伸**：`readl` 和 `readl_relaxed` 的区别？
 
@@ -396,7 +396,7 @@ static int mydrv_remove(struct platform_device *pdev)
     /* 3. devm 资源自动释放 */
     return 0;
 }
-```text
+```
 
 **延伸**：为什么先注销 cdev 再停硬件？
 
@@ -411,7 +411,7 @@ static int mydrv_remove(struct platform_device *pdev)
 ```text
 上半部（hardirq）：清中断标志、读数据、唤醒下半部，必须快
 下半部（softirq / tasklet / workqueue）：耗时的、可能睡眠的
-```text
+```
 
 | 机制 | 能睡眠 | 适用 |
 | --- | --- | --- |
@@ -440,7 +440,7 @@ unsigned long flags;
 spin_lock_irqsave(&priv->lock, flags);
 /* 极短临界区 */
 spin_unlock_irqrestore(&priv->lock, flags);
-```text
+```
 
 **延伸**：`spin_lock` 和 `spin_lock_irqsave` 的区别？
 
@@ -502,7 +502,7 @@ static struct i2c_driver mysensor_driver = {
     .id_table = mysensor_id,
 };
 module_i2c_driver(mysensor_driver);
-```text
+```
 
 **延伸**：`module_i2c_driver` 帮我们做了什么？
 
@@ -534,7 +534,7 @@ cat /proc/interrupts | grep mydrv
 
 # 6. 地址映射对不对
 cat /proc/iomem | grep 40000000
-```text
+```
 
 **延伸**：`/proc/interrupts` 里计数一直是 0 说明什么？
 
@@ -549,7 +549,7 @@ cat /proc/iomem | grep 40000000
    arm-linux-gnueabihf-addr2line -e vmlinux -f -i 0xc0123456
 4. 看是空指针、野指针还是越界
 5. 结合代码，找出哪个路径没判空
-```text
+```
 
 **延伸**：没有 `vmlinux` 怎么办？
 

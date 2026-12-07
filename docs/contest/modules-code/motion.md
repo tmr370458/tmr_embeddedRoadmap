@@ -36,7 +36,7 @@ void scheduler_run(void)
         }
     }
 }
-```text
+```
 
 ### 8.2 状态机骨架
 
@@ -93,7 +93,7 @@ void mission_step(mission_t *m)
         break;
     }
 }
-```text
+```
 
 ### 8.3 直线与圆弧
 
@@ -116,7 +116,7 @@ void move_arc(float v_mmps, float radius_mm)
     chassis_drive(&g_ml, &g_mr,
                   mmps_to_cmd(v_l), mmps_to_cmd(v_r));
 }
-```text
+```
 
 ## 逐行解释
 

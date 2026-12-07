@@ -16,7 +16,7 @@ tags: [串口, 协议, CRC]
 ┌──────┬──────┬─────┬─────┬──────┬─────────────┬───────────┐
 │ 0xAA │ 0x55 │ LEN │ SEQ │ TYPE │   PAYLOAD   │ CRC16 (LE)│
 └──────┴──────┴─────┴─────┴──────┴─────────────┴───────────┘
-```text
+```
 
 | 字段 | 长度 | 说明 |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ bool frame_send(uint8_t type, const uint8_t *payload, uint8_t len)
 
     return uart_send_dma(buf, n);       /* 非阻塞 */
 }
-```text
+```
 
 ## 接收端（逐字节状态机）
 
@@ -163,7 +163,7 @@ void frame_feed(frame_rx_t *r, uint8_t b)
     }
     }
 }
-```text
+```
 
 **关键**：校验失败也要回到 `R_H1`，让下一帧重新同步。**不要丢弃整个缓冲区**，否则连续两帧会一起丢。
 
@@ -174,7 +174,7 @@ void frame_feed(frame_rx_t *r, uint8_t b)
 static uint8_t last_seq;
 uint16_t lost = (uint8_t)(r->buf[0] - last_seq - 1);
 last_seq = r->buf[0];
-```text
+```
 
 丢包率是判断“线太长/波特率太高/中断太久”的直接依据，**调试时把它显示在 OLED 上**。
 

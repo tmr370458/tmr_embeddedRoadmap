@@ -50,7 +50,7 @@ while True:
     frame = b'\xAA\x55' + bytes([len(payload)]) + payload
     frame += bytes([checksum(payload)])
     uart.write(frame)
-```text
+```
 
 ### 5.2 主控端：逐字节状态机收帧
 
@@ -111,7 +111,7 @@ bool vision_valid(const vision_rx_t *v)
 {
     return v->type != 0 && (HAL_GetTick() - v->tick) < 100;
 }
-```text
+```
 
 ### 5.3 像素 → 毫米
 
@@ -128,7 +128,7 @@ void px_to_mm(const cam_cal_t *c, int16_t px, int16_t py,
     *mx = (px - c->origin_x_px) * c->mm_per_px_x;
     *my = (py - c->origin_y_px) * c->mm_per_px_y;
 }
-```text
+```
 
 ## 逐行解释
 

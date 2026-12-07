@@ -52,7 +52,7 @@ key_event_t key_scan(key_t *k, bool raw)
     }
     return ev;
 }
-```text
+```
 
 **三个按键够用**：`UP / DOWN / OK`。OK 短按进入/确认，长按返回，UP/DOWN 加减。
 
@@ -70,7 +70,7 @@ key_event_t key_scan(key_t *k, bool raw)
     ├─ 保存参数
     ├─ 恢复默认
     └─ 重新标定
-```text
+```
 
 **最多两层**。三层以上现场一定按错。
 
@@ -95,7 +95,7 @@ void param_adjust(uint8_t idx, int dir)
     if (*p->value < p->min) *p->value = p->min;
     if (*p->value > p->max) *p->value = p->max;
 }
-```text
+```
 
 ## 菜单状态机
 
@@ -127,7 +127,7 @@ void menu_key(menu_t *m, key_event_t ev)
 
     /* UP/DOWN 另行绑定：编辑时加减，非编辑时移动光标 */
 }
-```text
+```
 
 ## 显示布局
 
@@ -140,7 +140,7 @@ void menu_key(menu_t *m, key_event_t ev)
 │ out: 612       │  ← 输出
 │ Kp 1.20  Ki0.05│  ← 当前参数（编辑时反色）
 └────────────────┘
-```text
+```
 
 ```c
 void ui_refresh(void)
@@ -160,7 +160,7 @@ void ui_refresh(void)
     snprintf(line, sizeof(line), "Kp%4.2f Ki%4.2f", g_speed.kp, g_speed.ki);
     oled_draw(3, line);
 }
-```text
+```
 
 ## 现场调参流程
 
@@ -171,7 +171,7 @@ void ui_refresh(void)
 4. 观察波形/车的行为
 5. OK 确认，长按返回
 6. 选"保存参数"，写 Flash
-```text
+```
 
 **保存要带 CRC**，读回失败就用默认值，否则一次误写会让车再也跑不起来。
 

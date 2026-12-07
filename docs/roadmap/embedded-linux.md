@@ -35,7 +35,7 @@ C 语言扎实 + 阶段 2 完成 + 基本命令行操作。
 宿主机           工具链                 目标机
 x86_64   ──►  arm-linux-gnueabihf-gcc  ──►  ARM 板子
               附带 sysroot(目标机的头文件和库)
-```text
+```
 
 最常见的错误：**编出来的程序在板子上跑不起来，提示 “No such file or directory”**。
 
@@ -44,13 +44,13 @@ x86_64   ──►  arm-linux-gnueabihf-gcc  ──►  ARM 板子
 ```bash
 readelf -l hello | grep interpreter
 # [Requesting program interpreter: /lib/ld-linux-armhf.so.3]
-```text
+```
 
 板子上如果没有这个动态链接器，程序就起不来。解决方法：静态编译，或者确保 sysroot 和板子上的库版本一致。
 
 ```bash
 arm-linux-gnueabihf-gcc -static hello.c -o hello   # 静态链接
-```text
+```
 
 ### Buildroot vs Yocto
 
@@ -91,7 +91,7 @@ arm-linux-gnueabihf-gcc -static hello.c -o hello   # 静态链接
         reg = <0x48>;
     };
 };
-```text
+```
 
 三个关键概念：
 
@@ -104,7 +104,7 @@ arm-linux-gnueabihf-gcc -static hello.c -o hello   # 静态链接
 ```bash
 ls /proc/device-tree/          # 看编译后的设备树
 cat /sys/firmware/devicetree/base/model
-```text
+```
 
 ### 字符设备驱动骨架
 
@@ -151,7 +151,7 @@ static void __exit my_exit(void)
 module_init(my_init);
 module_exit(my_exit);
 MODULE_LICENSE("GPL");
-```text
+```
 
 **内核空间不能直接用 `memcpy` 访问用户指针**，必须用 `copy_to_user` / `copy_from_user`。这是驱动里最常见的安全问题。
 
@@ -172,7 +172,7 @@ dmesg -w                        # 实时看内核日志
 cat /proc/interrupts            # 看中断是否触发
 ls /sys/kernel/debug/           # debugfs
 trace-cmd record -e irq:softirq_entry
-```text
+```
 
 用户态：
 
@@ -180,7 +180,7 @@ trace-cmd record -e irq:softirq_entry
 strace -tt -T ./app             # 系统调用和耗时
 ltrace ./app                    # 库调用
 perf top                        # 热点
-```text
+```
 
 **`dmesg` 是嵌入式 Linux 调试的第一入口**，驱动里 `printk` 的输出都在这。
 

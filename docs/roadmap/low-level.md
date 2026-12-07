@@ -93,7 +93,7 @@ Reset_Handler:
    3. 调用 SystemInit()(配置时钟)
    4. 调用 __libc_init_array()(C++ 全局构造、构造函数)
    5. 跳转 main()
-```text
+```
 
 对应汇编（典型 GCC 版本）：
 
@@ -123,7 +123,7 @@ zero_done:
     bl    SystemInit
     bl    __libc_init_array
     bl    main
-```text
+```
 
 **为什么必须做这两步**：Flash 里的 `.data` 初值是“模板”，RAM 才是变量真正待的地方。跳过拷贝，所有带初值的全局变量都是随机值。
 
@@ -162,7 +162,7 @@ SECTIONS
         _ebss = .;
     } > RAM
 }
-```text
+```
 
 关键语法 `> RAM AT > FLASH`：**这段代码运行时在 RAM,但内容存放在 Flash**。这就是 `.data` 段的本质。
 
@@ -181,7 +181,7 @@ Linker script and memory map
  .bss  0x20000000  0x1a000
   .bss.uart_rx_buf   0x20000100   0x1000   ← 4K 缓冲区
   .bss.adc_samples   0x20001100   0x8000   ← 32K!最大头
-```text
+```
 
 排查顺序：
 
@@ -202,7 +202,7 @@ SCB->VTOR = APP_BASE_ADDR;   /* 如 0x08008000 */
 
 /* 或用 CMSIS 接口 */
 NVIC_SetVectorTable(APP_BASE_ADDR, 0);
-```text
+```
 
 **不重定位会怎样**：App 里一进中断，跳回 Bootloader 的向量表，执行错误的处理函数，表现为“莫名其妙死机”。
 
@@ -229,7 +229,7 @@ void jump_to_app(uint32_t app_addr)
     __set_MSP(sp);
     ((app_entry_t)pc)();
 }
-```text
+```
 
 三个必做项：
 
@@ -244,7 +244,7 @@ void jump_to_app(uint32_t app_addr)
 │ Bootloader │   Slot A     │   Slot B     │
 │  (只读)     │  (运行区)     │  (下载区)     │
 └────────────┴──────────────┴──────────────┘
-```text
+```
 
 升级流程：
 
@@ -272,7 +272,7 @@ uint32_t crc32(const uint8_t *data, uint32_t len)
     }
     return ~crc;
 }
-```text
+```
 
 CRC 只能发现**随机错误**，防不住人为篡改。安全性要求高的场景要用 **ECDSA 签名**：Bootloader 里存公钥，验证固件签名，私钥在服务器。这样即使固件被替换也验不过。
 

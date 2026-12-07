@@ -46,7 +46,7 @@ HSE 8MHz ──► PLL(×9) ──► SYSCLK 72MHz
                     ┌─────┴─────┐
                  AHB ÷1      APB1 ÷2   APB2 ÷1
                  72MHz       36MHz     72MHz
-```text
+```
 
 F103 的关键限制：
 
@@ -60,7 +60,7 @@ F103 的关键限制：
 /* 系统时钟初始化后必须确认 */
 SystemCoreClockUpdate();
 /* SystemCoreClock 应该是 72000000 */
-```text
+```
 
 ### GPIO 八种模式
 
@@ -81,7 +81,7 @@ SystemCoreClockUpdate();
 /* 寄存器版:PA9 配成复用推挽,50MHz */
 GPIOA->CRH &= ~(0xFu << 4);
 GPIOA->CRH |=  (0xBu << 4);   /* 1011: 复用推挽 50MHz */
-```text
+```
 
 ### 中断优先级分组
 
@@ -89,7 +89,7 @@ Cortex-M3 的 4 位优先级分成**抢占优先级**和**子优先级**：
 
 ```c
 NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);  /* 2位抢占 + 2位子优先级 */
-```text
+```
 
 规则：
 
@@ -106,7 +106,7 @@ nvic.NVIC_IRQChannelPreemptionPriority = 1;  /* 抢占 */
 nvic.NVIC_IRQChannelSubPriority = 0;         /* 子优先级 */
 nvic.NVIC_IRQChannelCmd = ENABLE;
 NVIC_Init(&nvic);
-```text
+```
 
 **分组只能设置一次**，一般在 `main` 开头设。后面再改会导致已有中断行为异常。
 
@@ -155,7 +155,7 @@ void USART1_IRQHandler(void)
         DMA_Cmd(DMA1_Channel5, ENABLE);
     }
 }
-```text
+```
 
 三个坑：
 
@@ -192,13 +192,13 @@ TIM_TimeBaseInit(TIM3, &tb);
 
 /* 占空比 30% */
 TIM_SetCompare2(TIM3, 300);
-```text
+```
 
 频率公式：
 
 ```text
 f_pwm = f_tim / ((PSC + 1) × (ARR + 1))
-```text
+```
 
 调频率改 PSC 或 ARR,调占空比只改 CCR。**改 CCR 不改变频率**，这是调电机时的关键区别。
 

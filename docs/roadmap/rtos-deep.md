@@ -38,7 +38,7 @@ tags: [RTOS, 调度, 同步, FreeRTOS]
 就绪链表数组 pxReadyTasksLists[configMAX_PRIORITIES]
         +
 优先级位图 uxTopReadyPriority（32 位一个字，每位对应一个优先级）
-```text
+```
 
 调度时用 `CLZ`（Count Leading Zeros）指令找位图里最高的置位，直接索引到对应链表，取表头任务。**查找与任务数量无关**，所以是 O(1)。
 
@@ -56,7 +56,7 @@ tags: [RTOS, 调度, 同步, FreeRTOS]
 硬件自动压栈（异常进入时）：R0-R3、R12、LR、PC、xPSR
 软件手动压栈（PendSV 里）：R4-R11、FPU 寄存器（若使能懒保存）
 另外换栈指针：PSP 指向新任务的栈
-```text
+```
 
 **延伸**：为什么用 PendSV 而不是在 SysTick 中断里直接切换？
 
@@ -88,7 +88,7 @@ Running ──被抢占──► Ready ──被调度──► Running
    │                                    │
    ├──等信号量/延时/等队列──► Blocked ──条件满足──► Ready
    └──vTaskSuspend──► Suspended ──vTaskResume──► Ready
-```text
+```
 
 **延伸**：Blocked 和 Suspended 的区别？
 
@@ -111,7 +111,7 @@ for (;;) {
     do_work();
     vTaskDelayUntil(&last, pdMS_TO_TICKS(10));   /* 周期稳定 10 ms */
 }
-```text
+```
 
 **延伸**：`do_work` 超过 10 ms 会怎样？
 
@@ -177,7 +177,7 @@ for (;;) {
 L 持锁运行 → H 就绪抢占 → H 等锁阻塞 → M 就绪抢占 L
 → L 拿不到 CPU 无法释放锁 → H 被 M 间接拖住
 优先级最高的反而最后完成。
-```text
+```
 
 **三种解法**：
 
@@ -210,7 +210,7 @@ taskEXIT_CRITICAL();
 
 /* 3. 原子指令：单变量读写，开销最小 */
 __atomic_fetch_add(&counter, 1, __ATOMIC_SEQ_CST);
-```text
+```
 
 **延伸**：`taskENTER_CRITICAL` 能嵌套吗？
 
@@ -236,7 +236,7 @@ __atomic_fetch_add(&counter, 1, __ATOMIC_SEQ_CST);
 
 /* 两个都就绪才继续，且不清除标志 */
 xEventGroupWaitBits(eg, BIT_WIFI | BIT_SENSOR, pdFALSE, pdTRUE, portMAX_DELAY);
-```text
+```
 
 **延伸**：事件组的标志会自动清除吗？
 
@@ -252,7 +252,7 @@ QueueHandle_t q = xQueueCreate(8, sizeof(frame_t));
 
 /* 传指针：零拷贝，但生命周期要自己保证 */
 QueueHandle_t qp = xQueueCreate(8, sizeof(frame_t *));
-```text
+```
 
 **延伸**：传指针最常见的 bug 是什么？
 
@@ -271,7 +271,7 @@ void EXTI0_IRQHandler(void)
     xSemaphoreGiveFromISR(sem, &woken);
     portYIELD_FROM_ISR(woken);   /* 缺这一句，要等下一个 tick 才切 */
 }
-```text
+```
 
 **延伸**：不写会怎样？
 
@@ -305,7 +305,7 @@ xTaskCreate(task, "t", 512, NULL, 3, &h);
 StaticTask_t tcb;
 StackType_t stack[512];
 xTaskCreateStatic(task, "t", 512, NULL, 3, stack, &tcb);
-```text
+```
 
 **答**：量产项目倾向静态创建——内存占用在 map 文件里可见，不会因为堆不够而在现场创建失败。
 
@@ -342,7 +342,7 @@ xTaskCreateStatic(task, "t", 512, NULL, 3, stack, &tcb);
 /* 2. 读历史最低水位 */
 UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 /* 3. 按水位 × 1.5 留余量，单位是字不是字节 */
-```text
+```
 
 **容易被忽略的栈消耗**：
 
@@ -360,7 +360,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 ```text
 随机 HardFault、某个变量莫名被改、任务跑飞、看门狗复位、
 调度器断言 configASSERT 命中
-```text
+```
 
 **答**：最坑的是“看起来正常”，因为溢出可能只是踩了没人用的填充区。
 
@@ -380,7 +380,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 通信处理 10 Hz    → 中
 日志上传 1 Hz     → 最低
 界面刷新 事件驱动 → 低
-```text
+```
 
 **延伸**：两个任务截止时间一样怎么办？
 
@@ -393,7 +393,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 ```text
 错误：一个"传感器任务"里轮询 5 个传感器，谁慢谁拖累全部
 正确：按"等什么"拆——等串口的、等 I2C 的、等定时的、等事件的
-```text
+```
 
 **延伸**：任务越多越好吗？
 
@@ -414,7 +414,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 4. 看堆 → 剩余堆是否单调下降（内存泄漏）
 5. 看中断计数 → 某中断是否暴涨（中断风暴）
 6. 复现 → 缩短周期压测，加日志定位到具体分支
-```text
+```
 
 **要点**：“先分类再定位”——复位类、死锁类、内存类、硬件类，四类的取证手段完全不同。
 
@@ -439,7 +439,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 检查 2：入队时是否用了 portMAX_DELAY 之外的超时，失败了有没有计数
 检查 3：解析任务优先级是否低于发送任务，长期拿不到 CPU
 检查 4：关中断时间是否超过一帧的传输时间
-```text
+```
 
 ### S4 低功耗电流比手册高 10 倍
 

@@ -42,7 +42,7 @@ tags: [Bootloader, OTA, Flash, 固件升级]
 0x0803C000 ├──────────────────┤
            │  备份区     16K  │  关键参数的双份副本
 0x08040000 └──────────────────┘
-```text
+```
 
 ### 双区方案（A/B）
 
@@ -56,7 +56,7 @@ tags: [Bootloader, OTA, Flash, 固件升级]
 0x08078000 ├──────────────────┤
            │  标志区      8K  │
 0x0807A000 └──────────────────┘
-```text
+```
 
 ### 怎么选
 
@@ -76,7 +76,7 @@ STM32 的 Flash 擦除最小单位是扇区，不是字节。分区边界必须�
 F4 系列：扇区大小不等（16K / 64K / 128K），必须查手册
 F1 系列：页大小 1K 或 2K，相对整齐
 L4 系列：页 2K，支持双 bank
-```text
+```
 
 **最常见的错误**：按“16K 一个扇区”想当然地算，结果在 F4 的大扇区上把 Bootloader 和 App 划进了同一个扇区——擦 App 的时候把 Bootloader 一起擦了，板子直接变砖。
 
@@ -93,7 +93,7 @@ MEMORY
 }
 
 _estack = ORIGIN(RAM) + LENGTH(RAM);
-```text
+```
 
 同时要改三处，少一处都会出问题：
 
@@ -105,7 +105,7 @@ SCB->VTOR = 0x08008000;
 KEEP(*(.isr_vector))
 
 /* 3. 如果用了 RTOS，任务栈和堆的边界也要跟着 LENGTH 调整 */
-```text
+```
 
 **验证方法**：编译完看 map 文件，确认 `.isr_vector` 的地址是 `0x08008000` 而不是 `0x08000000`。
 
@@ -153,7 +153,7 @@ int jump_to_app(uint32_t app_addr)
 
     return 0;   /* 正常情况下不会到这里 */
 }
-```text
+```
 
 ### 四个必做项的理由
 
@@ -190,7 +190,7 @@ uint32_t crc32(const uint8_t *data, uint32_t len)
     }
     return ~crc;
 }
-```text
+```
 
 **CRC 要存在哪里**：
 
@@ -210,7 +210,7 @@ CRC 只能发现**随机错误**（传输干扰、Flash 位翻转），防不住
 ```text
 服务器：固件 → SHA-256 → 私钥签名 → 附在固件后
 Bootloader：固件 → SHA-256 → 用内置公钥验签 → 通过才跳转
-```text
+```
 
 公钥烧在 Bootloader 里，私钥只在服务器。这样即使有人拿到了设备、读出了 Flash，也造不出能通过验证的固件。
 
@@ -253,7 +253,7 @@ Bootloader：固件 → SHA-256 → 用内置公钥验签 → 通过才跳转
            ▼          ▼
     复位时计数超限   确认升级成功
     Bootloader 回滚
-```text
+```
 
 ### 回滚的关键设计
 
@@ -270,7 +270,7 @@ typedef struct {
     uint32_t fw_crc;
     uint32_t struct_crc;     /* 上面所有字段的 CRC */
 } boot_flag_t;
-```text
+```
 
 Bootloader 的逻辑：
 
@@ -299,7 +299,7 @@ void app_confirm_boot(void)
     flag.boot_attempts = 0;
     save_flag(&flag);
 }
-```text
+```
 
 **两个细节决定成败**：
 
@@ -327,7 +327,7 @@ int save_flag(const boot_flag_t *f)
 
     return verify_flag(FLAG_MAIN_ADDR) ? 0 : -1;
 }
-```text
+```
 
 **掉电窗口**：擦除和写入之间断电，主副本会变成无效。所以读取逻辑必须能退回到备份副本——这就是为什么要有两份。
 
@@ -340,7 +340,7 @@ int save_flag(const boot_flag_t *f)
 │ 帧头   │ 序号   │ 总包数 │ 长度   │ 数据     │ CRC16  │
 │ 2B     │ 2B     │ 2B     │ 2B     │ ≤ 1KB    │ 2B     │
 └────────┴────────┴────────┴────────┴──────────┴────────┘
-```text
+```
 
 设计要点：
 
@@ -357,7 +357,7 @@ int save_flag(const boot_flag_t *f)
 ```text
 发送方：发 N 包 → 等 ACK 位图 → 重发缺的 → 直到全齐
 接收方：收到包 → 校验 → 写入暂存区 → 置位图 → 回 ACK
-```text
+```
 
 **不要用“停等协议”**（发一包等一个 ACK）：弱网下吞吐会掉到十分之一。用**位图批量确认**，一次 ACK 覆盖 32 或 64 包。
 
@@ -372,7 +372,7 @@ typedef struct {
     uint32_t received;      /* 已接收字节数 */
     uint8_t  bitmap[256];   /* 256 × 8 = 2048 包 */
 } ota_progress_t;
-```text
+```
 
 重连时设备上报 `fw_crc + received + bitmap`，服务器从缺的包开始补。
 
@@ -389,7 +389,7 @@ typedef struct {
 4. 从暂存区搬运到目标 Slot
 5. 再校验一次
 6. 置待切换标志
-```text
+```
 
 如果 Flash 空间不够放暂存区，只能边收边写目标区，那就要接受“下载中途断电 = 目标区损坏”。这种情况下必须保证**运行区不受影响**——这也是 A/B 方案的价值。
 
@@ -416,7 +416,7 @@ typedef struct {
 
 7. 连续升级 20 次，每次断电位置不同
    → 预期：每次都能恢复到某个可用版本，不出现变砖
-```text
+```
 
 **第 6 步是整套机制的核心测试**。很多人只测了“CRC 错误不升级”，没测“CRC 正确但固件有 bug”，结果现场变砖。
 

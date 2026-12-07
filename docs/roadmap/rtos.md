@@ -55,7 +55,7 @@ void high_task(void *arg)
         }
     }
 }
-```text
+```
 
 **阻塞式等待是 RTOS 的核心思想**，不是“延迟”，而是“主动让出 CPU 直到条件满足”。
 
@@ -80,7 +80,7 @@ SemaphoreHandle_t mutex = xSemaphoreCreateMutex();
 xSemaphoreTake(mutex, portMAX_DELAY);
 /* 临界区 */
 xSemaphoreGive(mutex);
-```text
+```
 
 注意：**只有互斥量有优先级继承，二值信号量没有**。保护共享资源要用互斥量，不要用信号量。
 
@@ -110,7 +110,7 @@ void EXTI_IRQHandler(void)
     xSemaphoreGiveFromISR(irq_sem, &woken);
     portYIELD_FROM_ISR(woken);   /* 缺这一句,高优先级任务不会立即切换 */
 }
-```text
+```
 
 `portYIELD_FROM_ISR` 不能省。省了之后任务还是会被调度，但要等到下一个 SysTick,响应延迟最多 1 个 tick——对实时性要求高的场景就是 bug。
 
@@ -127,7 +127,7 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
     /* 在这里断点,能看到是哪个任务溢出 */
     for (;;) { }
 }
-```text
+```
 
 估算方法：
 
@@ -138,7 +138,7 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
 ```c
 UBaseType_t remain = uxTaskGetStackHighWaterMark(NULL);
 /* remain 是"曾经剩余的最小字数",接近 0 就危险 */
-```text
+```
 
 **注意单位是字(word)不是字节**，32 位平台上乘 4 才是字节数。
 

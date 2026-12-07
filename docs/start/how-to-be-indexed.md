@@ -32,7 +32,7 @@ tags: [搜索, 收录, 运营]
 
 ```text
 https://tmr370458.github.io/tmr_embeddedRoadmap/sitemap.xml
-```text
+```
 
 验证方式选 HTML 标签最省事：平台给你一段 `<meta>`，加进 `docs/.vitepress/config.mts` 的 `head` 数组，推送后点验证。
 
@@ -80,7 +80,7 @@ IndexNow 要求 key 文件放在**域名根目录**（`https://tmr370458.github.
 
 ```text
 site:tmr370458.github.io/tmr_embeddedRoadmap
-```text
+```
 
 有结果就是收录了，数量就是被收录的页面数。也可以用 Search Console 的「网址检查」看单个页面状态。
 
