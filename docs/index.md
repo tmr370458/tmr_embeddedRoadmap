@@ -128,7 +128,7 @@ features:
   <a class="entry-card" href="courses/">
     <span class="entry-num">COURSE</span>
     <span class="entry-title">课程</span>
-    <span class="entry-desc">STM32 10 讲、RTOS 12 讲、Bootloader 8 讲、Linux 16 讲</span>
+    <span class="entry-desc">8 门课、78 讲，从 STM32 到 Linux 的完整教学计划</span>
   </a>
 </div>
 

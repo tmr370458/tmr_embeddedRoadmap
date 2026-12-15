@@ -259,8 +259,12 @@ export default defineConfig({
           items: [
             { text: '课程总览', link: '/courses/' },
             { text: 'STM32 外设课 · 10 讲', link: '/courses/stm32' },
+            { text: '电机控制课 · 8 讲', link: '/courses/motor-control' },
+            { text: '电源与 EMC 课 · 8 讲', link: '/courses/power-emc' },
             { text: 'RTOS 系统课 · 12 讲', link: '/courses/rtos' },
             { text: 'Bootloader 实战 · 8 讲', link: '/courses/bootloader' },
+            { text: 'LVGL 界面课 · 8 讲', link: '/courses/lvgl' },
+            { text: '无线协议栈课 · 8 讲', link: '/courses/wireless' },
             { text: 'Linux 系统课 · 16 讲', link: '/courses/linux' },
           ],
         },
