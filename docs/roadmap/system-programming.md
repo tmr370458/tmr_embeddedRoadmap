@@ -55,7 +55,17 @@ fork()
 | 调试难度 | 低 | 高（竞态、死锁） |
 | 适用 | 多个独立服务、需要隔离 | 同一个任务的多路并发 |
 
-**经验法则**：能用线程解决的用线程，需要“崩了也不影响主程序”的才用进程。
+**不要用一句「能用线程就用线程」做决定。** 正确的顺序是先看约束，再看成本：
+
+1. **故障边界**：一个模块崩溃能不能拖垮整机？能，就倾向进程；不能接受跨进程拷贝，就只能在进程内做隔离和看门狗。
+2. **权限边界**：是否需要不同用户、不同 capability、不同 seccomp 策略？需要就拆进程。
+3. **生命周期**：是否需要独立重启、独立升级、独立限流？需要就拆进程。
+4. **数据通路**：是否每帧都要共享大块数据？是，线程或共享内存更合适；只是控制命令，Unix socket 足够。
+5. **团队与部署**：是否由不同团队维护、独立发布？是，进程边界更清晰。
+
+典型对照：串口采集加协议解析，放一个进程里的两个线程就够；网络服务加一个可能被恶意输入打崩的解析器，拆成两个进程，父进程负责重启；高频图像处理，线程加共享环形缓冲，避免每帧拷贝。
+
+**选完要测**：同样功能各写一版，记录吞吐量、P50/P95/P99 延迟、常驻内存、上下文切换次数（`pidstat -w`）和故障注入后的恢复时间。没有这组数据，「进程更稳」只是感觉。
 
 ### 常见模式
 
@@ -132,7 +142,7 @@ LT（水平触发）：只要缓冲区还有数据，epoll_wait 就一直返回
 ET（边缘触发）：只在状态变化时通知一次，必须一次读到 EAGAIN
 ```
 
-ET 的效率更高，因为减少了重复通知，但**必须把 fd 设成非阻塞**，否则最后一次 `read` 会永远阻塞。
+ET 减少了重复通知，但**是否更快取决于负载**：连接多、事件稀疏时通常更省；连接少、每次都有大量数据时，和 LT 的差距可能测不出来。**ET 必须把 fd 设成非阻塞**，否则最后一次 `read` 会永远阻塞。
 
 ```c
 /* ET 模式的标准读循环 */
@@ -153,6 +163,69 @@ for (;;) {
     }
 }
 ```
+
+### 写侧：部分写入与 EPOLLOUT
+
+只处理可读是不够的。非阻塞 `send` 可能只写进去一部分，也可能返回 `EAGAIN`；如果直接丢掉剩余数据，客户端就会收到半帧。正确做法是每个连接维护一个输出缓冲区，写不完就挂到 `EPOLLOUT` 上，等可写再继续。
+
+```c
+/* 编译时加 -D_GNU_SOURCE，EPOLLRDHUP 才可用 */
+typedef struct conn {
+    int fd;
+    uint8_t *out;
+    size_t out_len, out_off;
+    int want_write;
+} conn_t;
+
+/* 返回 0 表示发完，1 表示还有剩余，-1 表示出错 */
+int conn_flush(conn_t *c)
+{
+    while (c->out_off < c->out_len) {
+        ssize_t n = send(c->fd, c->out + c->out_off,
+                         c->out_len - c->out_off, MSG_NOSIGNAL);
+        if (n > 0) {
+            c->out_off += (size_t)n;
+            continue;
+        }
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
+            return 1;
+        return -1;
+    }
+    c->out_off = c->out_len = 0;
+    return 0;
+}
+
+void conn_on_event(conn_t *c, uint32_t ev)
+{
+    if (ev & (EPOLLERR | EPOLLHUP)) {
+        conn_close(c);
+        return;
+    }
+    if (ev & EPOLLIN)
+        conn_read(c);                 /* ET 下必须读到 EAGAIN */
+    if (ev & EPOLLOUT)
+        conn_flush(c);
+    if (ev & EPOLLRDHUP)
+        conn_shutdown_write(c);       /* 对端半关闭，先把剩余数据发完 */
+
+    int left = conn_flush(c);
+    if (left == 1 && !c->want_write) {
+        c->want_write = 1;
+        epoll_ctl(ep, EPOLL_CTL_MOD, c->fd,
+                  &(struct epoll_event){ .events = EPOLLIN | EPOLLOUT | EPOLLET | EPOLLRDHUP,
+                                         .data.ptr = c });
+    } else if (left == 0 && c->want_write) {
+        c->want_write = 0;
+        epoll_ctl(ep, EPOLL_CTL_MOD, c->fd,
+                  &(struct epoll_event){ .events = EPOLLIN | EPOLLET | EPOLLRDHUP,
+                                         .data.ptr = c });
+    }
+}
+```
+
+四个边界必须测试：客户端只读不写导致发送缓冲满、一次 `send` 只写一半、`EINTR` 打断、对端 `shutdown(SHUT_WR)` 后仍要收完剩余数据。`EPOLLOUT` 平时不要常开，否则 `epoll_wait` 会一直空转。
 
 ### 一个最小的事件循环
 
@@ -363,3 +436,5 @@ WantedBy=multi-user.target
 - [嵌入式 Linux](./embedded-linux)：内核侧与用户侧的边界
 - [初始化系统与启动优化](./systemd)：进程是谁拉起来的、怎么管
 - [网络与物联网接入](./network)：epoll 拿来写什么
+- [并发与内存模型](./concurrency)：原子、内存序与伪共享
+- [Linux 内存管理](./linux-memory)：地址空间、缺页与 Page Cache

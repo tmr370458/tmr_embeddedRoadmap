@@ -136,9 +136,16 @@ static const struct file_operations my_fops = {
 
 static int __init my_init(void)
 {
-    alloc_chrdev_region(&devno, 0, 1, "mydev");
+    int ret = alloc_chrdev_region(&devno, 0, 1, "mydev");
+    if (ret)
+        return ret;
     cdev_init(&my_cdev, &my_fops);
-    cdev_add(&my_cdev, devno, 1);
+    my_cdev.owner = THIS_MODULE;
+    ret = cdev_add(&my_cdev, devno, 1);
+    if (ret) {
+        unregister_chrdev_region(devno, 1);
+        return ret;
+    }
     return 0;
 }
 
@@ -154,6 +161,106 @@ MODULE_LICENSE("GPL");
 ```
 
 **内核空间不能直接用 `memcpy` 访问用户指针**，必须用 `copy_to_user` / `copy_from_user`。这是驱动里最常见的安全问题。
+
+这是最小骨架，只够理解流程。带偏移、互斥、每设备状态和失败回滚的完整版本见 [Linux 驱动开发](./linux-driver) 第一节，基线为 Linux 6.6，6.4 以前 `class_create` 的签名不同。
+
+### 端到端实验：内核构建 → 设备树 → platform probe
+
+目标是跑通一条完整链路：改 DTS、编内核、启动、驱动匹配、probe 打印、sysfs 验证。用 QEMU 的 `virt` 机器最省事，不需要真实开发板。
+
+**第一步：构建内核和设备树**
+
+```bash
+export ARCH=arm64
+export CROSS_COMPILE=aarch64-linux-gnu-
+make defconfig
+make -j"$(nproc)" Image dtbs
+```
+
+**第二步：在 DTS 里加一个节点**，例如 `arch/arm64/boot/dts/arm/virt-demo.dts` 的根节点下：
+
+```dts
+demo_led: demo@10000000 {
+    compatible = "demo,led";
+    reg = <0x0 0x10000000 0x0 0x1000>;
+    status = "okay";
+};
+```
+
+`reg` 在 QEMU 里不一定对应真实寄存器，但这个实验只验证「设备树 → 匹配 → probe」，不碰硬件。
+
+**第三步：写 platform 驱动**
+
+```c
+#include <linux/io.h>
+#include <linux/module.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
+
+static int demo_probe(struct platform_device *pdev)
+{
+    struct resource *res;
+    void __iomem *base;
+
+    res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+    if (!res)
+        return -ENODEV;
+
+    base = devm_ioremap_resource(&pdev->dev, res);
+    if (IS_ERR(base))
+        return PTR_ERR(base);
+
+    platform_set_drvdata(pdev, base);
+    dev_info(&pdev->dev, "probe ok, reg=%pr\n", res);
+    return 0;
+}
+
+static int demo_remove(struct platform_device *pdev)
+{
+    dev_info(&pdev->dev, "removed\n");
+    return 0;
+}
+
+static const struct of_device_id demo_of_match[] = {
+    { .compatible = "demo,led" },
+    { }
+};
+MODULE_DEVICE_TABLE(of, demo_of_match);
+
+static struct platform_driver demo_driver = {
+    .probe  = demo_probe,
+    .remove = demo_remove,
+    .driver = {
+        .name = "demo-led",
+        .of_match_table = demo_of_match,
+    },
+};
+module_platform_driver(demo_driver);
+MODULE_LICENSE("GPL");
+```
+
+**第四步：编译并启动**
+
+```bash
+make M=drivers/demo modules
+qemu-system-aarch64 -M virt -cpu cortex-a53 -m 512M -nographic \
+  -kernel arch/arm64/boot/Image \
+  -dtb arch/arm64/boot/dts/arm/virt-demo.dtb \
+  -append "console=ttyAMA0 root=/dev/ram0" \
+  -initrd rootfs.cpio.gz
+```
+
+**第五步：验证匹配**
+
+```bash
+dmesg | grep demo
+ls /sys/bus/platform/drivers/demo-led/
+cat /proc/device-tree/demo@10000000/compatible
+echo demo@10000000 > /sys/bus/platform/drivers/demo-led/unbind
+echo demo@10000000 > /sys/bus/platform/drivers/demo-led/bind
+```
+
+合格线：`dmesg` 出现 `probe ok`，`/sys/bus/platform/drivers/demo-led/` 下能看到设备名，`unbind` 后出现 `removed`，`bind` 后再次 probe。少任何一步，说明设备树、compatible 或驱动注册有一处没对上。
 
 ### 并发：内核里的三种锁
 

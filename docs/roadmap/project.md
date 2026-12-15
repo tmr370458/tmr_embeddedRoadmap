@@ -166,6 +166,8 @@ typedef struct __attribute__((packed)) {
     uint16_t crc;      /* 覆盖前面的所有字段 */
 } log_rec_t;
 
+_Static_assert(sizeof(log_rec_t) == 16, "record layout changed");
+
 bool log_append(const log_rec_t *rec)
 {
     uint32_t addr = log_next_addr();
@@ -177,6 +179,8 @@ bool log_append(const log_rec_t *rec)
     return flash_write(addr, rec, sizeof(*rec));
 }
 ```
+
+这里的 `packed` 只保证「同一固件、同一编译器」写进去和读出来一致。记录头里要带版本号和长度，跨固件版本升级时按字段解码，不能把旧 Flash 内容直接强转成新结构体。
 
 ### 三个必须做对的点
 

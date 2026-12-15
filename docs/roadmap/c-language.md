@@ -59,6 +59,37 @@ volatile uint32_t counter;
 counter++;   /* 读-改-写三条指令,中断打断就丢数据 */
 ```
 
+正确的分工是：
+
+- **MMIO 寄存器**：用 `volatile`，因为它要求每次访问都真的落到总线上
+- **ISR 与主循环共享的标志或索引**：`volatile` 只解决「编译器看不见」，还要用临界区、原子操作或 acquire/release 语义解决「CPU 和编译器重排」
+- **多字节共享数据**：优先关中断保护，或使用双缓冲加发布指针；不要指望两次 8 位读写天然原子
+
+```c
+/* Cortex-M 上的最小临界区：保存并恢复 PRIMASK，支持嵌套 */
+static inline uint32_t crit_enter(void)
+{
+    uint32_t pm = __get_PRIMASK();
+    __disable_irq();
+    return pm;
+}
+
+static inline void crit_exit(uint32_t pm)
+{
+    __set_PRIMASK(pm);
+}
+
+uint32_t snapshot(void)
+{
+    uint32_t pm = crit_enter();
+    uint32_t v = shared_counter;   /* 读-改-写整体受保护 */
+    crit_exit(pm);
+    return v;
+}
+```
+
+临界区要短。关中断 10us 就足以让一个 115200 的串口丢字节，所以临界区里只做复制和指针交换，不做浮点、打印和 Flash 操作。
+
 ### 位运算的四种基本操作
 
 | 目的 | 写法 | 说明 |
@@ -112,20 +143,50 @@ struct bad {
 };                 /* sizeof = 12,不是 6 */
 ```
 
-编译器为了访问效率会插入填充字节。两条实用规则：
+编译器为了访问效率会插入填充字节。结构体成员按大小从大到小排列，能减少 padding。
 
-- **结构体成员按大小从大到小排列**，能减少 padding
-- 和外部设备/协议对接时，**必须用 `__attribute__((packed))`**，否则字节错位
+**`packed` 不是协议序列化方案。** 它只是告诉编译器「不要插填充」，既不处理字节序，也不处理位域布局、版本兼容和非法输入。把收到的字节流直接强转成 `packed` 结构体指针，还可能在严格对齐的架构上触发异常，或者违反有效类型规则。
+
+`packed` 只适合一种场景：**同一编译器、同一 ABI、双方都明确知道布局**的共享内存或寄存器映射。跨设备通信应当逐字节编解码：
 
 ```c
-typedef struct __attribute__((packed)) {
-    uint8_t  head;
-    uint16_t len;
+/* 帧格式：AA 55 | len(1B) | seq(2B, 大端) | payload | crc16(2B, 大端) */
+typedef struct {
+    uint8_t  len;
+    uint16_t seq;
     uint8_t  payload[64];
 } frame_t;
+
+static uint16_t crc16(const uint8_t *data, size_t n);
+
+static uint16_t rd_be16(const uint8_t *p)
+{
+    return (uint16_t)((uint16_t)p[0] << 8 | p[1]);
+}
+
+static void wr_be16(uint8_t *p, uint16_t v)
+{
+    p[0] = (uint8_t)(v >> 8);
+    p[1] = (uint8_t)v;
+}
+
+int frame_decode(const uint8_t *buf, size_t n, frame_t *out)
+{
+    if (n < 8 || buf[0] != 0xAA || buf[1] != 0x55)
+        return -1;
+    uint8_t len = buf[2];
+    if (len > sizeof(out->payload) || n != (size_t)len + 7)
+        return -1;
+    if (crc16(buf, n - 2) != rd_be16(buf + n - 2))
+        return -1;
+    out->len = len;
+    out->seq = rd_be16(buf + 3);
+    memcpy(out->payload, buf + 5, len);
+    return 0;
+}
 ```
 
-`packed` 的代价是部分架构上访问非对齐地址会变慢甚至触发异常。
+这样写多几行，但端序、长度、截断、超长和校验都在明处。真正的可移植性来自「显式编码规则」，不是来自一个编译器扩展。
 
 ### 函数指针与命令分发
 
@@ -161,7 +222,7 @@ void dispatch(const char *name, const char *arg) {
 
 ### 环形缓冲区
 
-UART 收数据最典型的场景：中断里写、主循环里读。**不需要关中断就能安全实现**，前提是只有一个生产者、一个消费者：
+UART 收数据最典型的场景：中断里写、主循环里读。单生产者单消费者（SPSC）可以做到无锁，但**前提比很多人想的更严格**，而且 `volatile` 本身并不构成同步。
 
 ```c
 #define RING_SIZE 256   /* 必须是 2 的幂 */
@@ -194,11 +255,84 @@ static inline bool ring_get(ring_t *r, uint8_t *byte)
 }
 ```
 
-三个容易错的点：
+这段代码成立需要同时满足以下条件，缺一条就可能出错：
 
-1. **容量是 `RING_SIZE - 1`**，牺牲一个字节区分空和满
-2. **先写数据再动 head**，否则消费者可能读到未写完的字节
-3. `head`/`tail` 必须是 `volatile`,且最好 16 位对齐以保证单次读写原子
+1. **只有一个生产者、一个消费者**。多生产者必须加锁或改用原子 CAS。
+2. **索引的读写在目标平台上确实是单次原子访问**。Cortex-M 上对齐的 16 位访问是原子的；8 位 MCU 上 16 位读写可能分两条指令，必须关中断或改协议。
+3. **数据写入与索引发布之间有内存序**。`volatile` 只阻止编译器缓存访问，不保证 CPU 不重排。Cortex-M 单核通常顺序一致，但换到多核或带写缓冲的核，要在发布 `head` 前加 `__DMB()`，或用 C11 `atomic_store_explicit(..., memory_order_release)`。
+4. **消费者侧对称**：先读 `head` 再读数据，需要 acquire 语义。用 `atomic_load_explicit(..., memory_order_acquire)` 最稳。
+
+更可移植的写法是把索引声明为 `atomic_uint_least16_t`，用 release/acquire 配对；如果目标编译器不支持 C11 原子，就明确写出「本实现假设单核 Cortex-M、对齐 16 位访问、编译器屏障 `__DMB()`」，不要笼统说「volatile 就能免锁」。
+
+另外两个容易错的点：
+
+- **容量是 `RING_SIZE - 1`**，牺牲一个字节区分空和满
+- **先写数据再动 head**，否则消费者可能读到未写完的字节
+
+### C 对象模型与未定义行为
+
+很多「玄学 bug」不是语法错，而是违反了 C 的对象模型。下面五组规则值得单独记住，标准版本以 C11 为准。
+
+**1. 存储期决定生命周期**
+
+```c
+int *bad(void) {
+    int x = 1;
+    return &x;        /* x 的自动存储期在函数返回时结束 */
+}
+
+static int y;         /* 静态存储期，整个程序期间有效 */
+```
+
+自动、静态、线程、动态四种存储期，决定对象什么时候创建、什么时候销毁。返回局部变量地址、释放后继续使用，都是 UB。
+
+**2. 有效类型与严格别名**
+
+```c
+float f = 1.0f;
+uint32_t u = *(uint32_t *)&f;   /* 违反严格别名，UB */
+
+uint32_t v;
+memcpy(&v, &f, sizeof v);       /* 正确：按字节复制对象表示 */
+```
+
+用 `int *` 去读一个 `float` 对象，编译器有权假设两者不重叠。需要看位模式时用 `memcpy` 或 `unsigned char *`，后者可以合法访问任何对象的字节。
+
+**3. 整数提升与有符号溢出**
+
+```c
+uint8_t a = 200, b = 100;
+int     s = a + b;        /* 提升为 int，结果 300，安全 */
+uint8_t c = (uint8_t)(a + b);  /* 截断为 44，需明确说明 */
+
+int max = INT_MAX;
+max + 1;                  /* 有符号溢出，UB，不是「变成负数」 */
+```
+
+无符号运算按 2 的幂回绕，有符号溢出是 UB。嵌入式里做时间差、计数器比较时，优先用无符号减法。
+
+**4. 指针算术只在同一数组内合法**
+
+```c
+int a[4];
+int *p = a + 4;      /* 指向末尾后一个位置，合法但不能解引用 */
+int *q = a + 5;      /* UB，即使不解引用 */
+```
+
+跨对象比较指针大小、对空指针做算术、越界一字节取地址，都不是「差不多能用」，而是标准意义上的未定义。
+
+**5. 求值顺序与序列点**
+
+```c
+int i = 0;
+i = i++ + ++i;       /* 未定义：同一对象被多次无序列修改 */
+
+int x = f() + g();   /* 两个函数谁先调用未指定，但都不算 UB */
+```
+
+「未指定」允许编译器任选一种，「未定义」则什么都不保证。面试里常把两者混为一谈。
+
+写嵌入式代码时，还有两类高频 UB：一是解引用未对齐指针，二是把 `volatile` 当成原子或屏障。前者在 Cortex-M0 上直接 HardFault，后者在优化等级变化时随机翻车。
 
 ## 学习材料
 

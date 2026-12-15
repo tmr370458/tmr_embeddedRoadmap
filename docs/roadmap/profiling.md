@@ -267,7 +267,70 @@ slabtop      ：看 slab 占用
 
 **第 6 步最容易省掉**，但“改完没变快”是常态，必须用同一套测量方法对比。
 
-## 七、最小验证
+## 七、可复现的基准测试
+
+“优化后快了 30%”如果没有环境、负载和统计方法，等于没说。一个可复现的基准至少包含五部分：
+
+1. **环境**：CPU 型号、核心数、内存、内核版本、编译器和优化选项、CPU 频率策略
+2. **负载**：固定输入、固定并发、固定运行时长，脚本可一键重跑
+3. **预热**：先跑 30 秒丢弃，避免 page cache 和频率爬升影响
+4. **重复**：至少 10 次，报告 P50/P95/P99，不只报平均值
+5. **原始数据**：每次运行的 CSV 和 perf 统计，和结论一起提交
+
+一个最小例子：测试「字符串解析」函数的吞吐和尾延迟。
+
+```bash
+#!/bin/sh
+set -eu
+CPU=${CPU:-2}
+for i in $(seq 1 10); do
+    taskset -c "$CPU" ./bench --seconds 30 --warmup 5 \
+        --csv "raw/run-$i.csv"
+done
+```
+
+程序内部用 `clock_gettime(CLOCK_MONOTONIC)` 记录每次操作的耗时，排序后输出：
+
+```c
+int cmp_u64(const void *a, const void *b)
+{
+    uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b;
+    return (x > y) - (x < y);
+}
+
+void report(uint64_t *ns, size_t n)
+{
+    qsort(ns, n, sizeof(*ns), cmp_u64);
+    printf("n=%zu p50=%llu p95=%llu p99=%llu max=%llu\n",
+           n,
+           (unsigned long long)ns[n * 50 / 100],
+           (unsigned long long)ns[n * 95 / 100],
+           (unsigned long long)ns[n * 99 / 100],
+           (unsigned long long)ns[n - 1]);
+}
+```
+
+同时采集 CPU 侧指标：
+
+```bash
+perf stat -e cycles,instructions,cache-misses,context-switches \
+    taskset -c 2 ./bench --seconds 30
+```
+
+报告模板：
+
+| 字段 | 示例 |
+| --- | --- |
+| 硬件 | Raspberry Pi 4B，Cortex-A72 4 核，4GB |
+| 内核 | 6.6.31-v8+，`performance` governor |
+| 编译 | GCC 12.2，`-O2 -g`，静态链接 |
+| 负载 | 1KB JSON，单线程，30 秒 |
+| 结果 | 12.4k ops/s，P50 78us，P95 96us，P99 142us |
+| 对照 | 优化前 9.1k ops/s，P99 310us |
+
+注意固定 CPU 频率、绑核、关闭后台服务；Wi-Fi、日志、温度都会让尾延迟漂移。测完把脚本、原始 CSV 和 `perf stat` 输出一起提交，别人才能复现。
+
+## 八、最小验证
 
 ```text
 1. 用 initcall_debug 抓一次启动，找出最慢的三个 initcall
@@ -278,7 +341,7 @@ slabtop      ：看 slab 占用
 6. 故意写一个热点循环，用 perf record 找出它
 ```
 
-## 八、常见错误与排查
+## 九、常见错误与排查
 
 | 现象 | 根因 | 处理 |
 | --- | --- | --- |
@@ -291,7 +354,7 @@ slabtop      ：看 slab 占用
 | 启动时间波动大 | 没固定 CPU 频率 / 有并发服务 | 固定频率，用多次取中位数 |
 | 内存缓慢增长但不是泄漏 | 缓存或 slab 未回收 | 看 `/proc/meminfo` 的 `Cached` 和 `SReclaimable` |
 
-## 九、验收
+## 十、验收
 
 - [ ] 能把启动时间拆成四段并分别测量
 - [ ] 能用 `initcall_debug` 找出最慢的内核初始化
@@ -300,6 +363,7 @@ slabtop      ：看 slab 占用
 - [ ] 能用 `strace -c` 找出 syscall 热点
 - [ ] 能区分内存泄漏与碎片，并说清各自的验证方法
 - [ ] 完成一次“测量 → 定位 → 修改 → 复测”的完整闭环
+- [ ] 能给出一次带 P50/P95/P99、环境记录和原始数据的基准报告
 
 ## 关联章节
 

@@ -56,7 +56,7 @@ CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 O
 
 工程化（Git 工作流、CMake、单元测试、CI）、嵌入式 Linux（交叉编译、设备树、根文件系统）。
 
-这一阶段分五块，按依赖顺序排：
+这一阶段分九块，按依赖顺序排：
 
 | 主题 | 页面 | 解决什么 |
 | --- | --- | --- |
@@ -64,9 +64,17 @@ CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 O
 | 构建 | [交叉编译与工具链](./toolchain) | 工具链、sysroot、Buildroot |
 | 用户态 | [Linux 系统编程](./system-programming) | 进程线程、IPC、epoll、信号 |
 | 内核态 | [Linux 驱动开发](./linux-driver) | 字符设备、设备树、platform |
+| 内存 | [Linux 内存管理](./linux-memory) | 地址空间、缺页、Page Cache、OOM |
+| 网络 | [Linux 网络协议栈](./linux-netstack) | skb、NAPI、GRO/GSO、队列 |
+| 并发 | [并发与内存模型](./concurrency) | 原子、内存序、false sharing |
+| 内核同步 | [Linux 内核同步](./kernel-sync) | 上下文、锁选择、RCU |
+| 存储 | [Linux 存储与 I/O](./linux-storage) | VFS、writeback、块层、fsync |
+| 安全 | [嵌入式 Linux 安全](./linux-security) | Secure Boot、dm-verity、密钥 |
 | 运行环境 | [初始化与启动优化](./systemd) | systemd、启动链路、开机提速 |
 | 联网 | [网络与物联网接入](./network) | socket、MQTT、断网缓存 |
 | 收尾 | [性能分析](./profiling) | perf、ftrace、strace、内存问题 |
+| 流水线 | [CI/CD 与 HIL](./ci-testing) | 自动构建、QEMU、硬件在环 |
+| 架构 | [系统架构与可测试性](./architecture) | 分层、HAL、接口替身、状态机 |
 
 前两块决定“能不能把程序编到板子上跑”，中间两块决定“能不能写出稳定服务”，运行环境和联网决定“设备能不能真的交付出去”，最后一块决定“出了问题能不能定位”。
 

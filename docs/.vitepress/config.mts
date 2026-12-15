@@ -240,6 +240,24 @@ export default defineConfig({
             { text: '性能分析', link: '/roadmap/profiling' },
           ],
         },
+        {
+          text: 'Linux 内核专题',
+          items: [
+            { text: '内存管理', link: '/roadmap/linux-memory' },
+            { text: '网络协议栈', link: '/roadmap/linux-netstack' },
+            { text: '并发与内存模型', link: '/roadmap/concurrency' },
+            { text: '内核同步', link: '/roadmap/kernel-sync' },
+            { text: '存储与 I/O', link: '/roadmap/linux-storage' },
+            { text: '安全与可信启动', link: '/roadmap/linux-security' },
+          ],
+        },
+        {
+          text: '工程与测试',
+          items: [
+            { text: 'CI/CD 与 HIL', link: '/roadmap/ci-testing' },
+            { text: '系统架构与可测试性', link: '/roadmap/architecture' },
+          ],
+        },
       ],
       '/resources/': [
         {

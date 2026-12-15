@@ -12,6 +12,27 @@ tags: [Linux, 驱动, 设备树, 内核]
 
 很多人的驱动知识是散的：字符设备会写、设备树会改、但说不清它们怎么串起来。这一页按真实开发顺序走一遍：**字符设备 → 设备树 → platform → 中断并发 → 子系统**，每段都有可编译的最小代码。
 
+## 版本基线
+
+驱动代码对内核版本敏感，先写清楚本文的验证范围，编译失败时才知道是代码问题还是 API 变了。
+
+| 项目 | 本文基线 |
+| --- | --- |
+| 内核 | Linux 6.6（x86_64 主机交叉编译），6.1（arm64 开发板实测） |
+| 编译器 | GCC 12 交叉工具链 |
+| 构建 | 内核树内 `make M=... modules`，或 `Kbuild` 外部模块 |
+| 最低假设 | 5.10 以上；`class_create` 在 6.4 改了签名 |
+
+已知 API 变化：
+
+| API | 6.3 及以前 | 6.4 及以后 |
+| --- | --- | --- |
+| `class_create` | `class_create(THIS_MODULE, "demo")` | `class_create("demo")` |
+| `proc_ops` | 5.6 起替代 `file_operations` | 同左 |
+| `register_chrdev` | 仍可用，但不推荐 | 同左 |
+
+不要为了兼容所有版本堆一整套 `#if LINUX_VERSION_CODE` 宏，那会变成没人敢改的泥潭。选定一个 LTS 基线，其它版本在文档里注明差异。
+
 ## 零、先建立一张全景图
 
 ```text
@@ -33,70 +54,178 @@ VFS 层        struct file_operations
 
 ### 1. 一个最小字符设备驱动要写哪几块
 
-**四块**：设备号、`cdev`、`file_operations`、入口出口。
+**五块**：设备号、`cdev`、`file_operations`、每设备私有状态、入口出口。下面这版是**单实例、多进程可并发打开**的完整骨架，带互斥锁、偏移语义和逆序清理。
 
 ```c
 #include <linux/cdev.h>
+#include <linux/device.h>
 #include <linux/fs.h>
 #include <linux/module.h>
+#include <linux/mutex.h>
+#include <linux/slab.h>
 #include <linux/uaccess.h>
 
 #define DEV_NAME "demo"
+#define DEMO_CAP 256
 
+struct demo_dev {
+    struct cdev cdev;
+    struct mutex lock;          /* 保护 buf 和 len */
+    char   buf[DEMO_CAP];
+    size_t len;
+};
+
+static struct demo_dev *demo;
 static dev_t devno;
-static struct cdev demo_cdev;
-static char kbuf[256];
+static struct class *demo_class;
 
 static ssize_t demo_read(struct file *f, char __user *ubuf,
                          size_t len, loff_t *off)
 {
-    if (*off >= sizeof(kbuf))
-        return 0;
-    if (len > sizeof(kbuf) - *off)
-        len = sizeof(kbuf) - *off;
-    if (copy_to_user(ubuf, kbuf + *off, len))
-        return -EFAULT;
+    struct demo_dev *d = f->private_data;
+    ssize_t ret;
+
+    if (mutex_lock_interruptible(&d->lock))
+        return -ERESTARTSYS;
+
+    if (*off >= (loff_t)d->len) {
+        ret = 0;                         /* EOF */
+        goto out;
+    }
+    if (len > d->len - (size_t)*off)
+        len = d->len - (size_t)*off;
+    if (copy_to_user(ubuf, d->buf + *off, len)) {
+        ret = -EFAULT;
+        goto out;
+    }
     *off += len;
-    return len;
+    ret = (ssize_t)len;
+out:
+    mutex_unlock(&d->lock);
+    return ret;
 }
 
 static ssize_t demo_write(struct file *f, const char __user *ubuf,
                           size_t len, loff_t *off)
 {
-    if (len > sizeof(kbuf))
-        len = sizeof(kbuf);
-    if (copy_from_user(kbuf, ubuf, len))
-        return -EFAULT;
-    return len;
+    struct demo_dev *d = f->private_data;
+    ssize_t ret;
+
+    if (*off < 0 || *off >= DEMO_CAP)
+        return -ENOSPC;
+    if (len > DEMO_CAP - (size_t)*off)
+        len = DEMO_CAP - (size_t)*off;   /* 超长部分不写，返回实际写入 */
+
+    if (mutex_lock_interruptible(&d->lock))
+        return -ERESTARTSYS;
+
+    /* copy_from_user 返回未复制的字节数，非 0 表示有部分失败 */
+    if (copy_from_user(d->buf + *off, ubuf, len)) {
+        ret = -EFAULT;
+        goto out;
+    }
+    *off += len;
+    if ((size_t)*off > d->len)
+        d->len = (size_t)*off;
+    ret = (ssize_t)len;
+out:
+    mutex_unlock(&d->lock);
+    return ret;
+}
+
+static int demo_open(struct inode *inode, struct file *f)
+{
+    f->private_data = container_of(inode->i_cdev, struct demo_dev, cdev);
+    return 0;
 }
 
 static const struct file_operations demo_fops = {
     .owner = THIS_MODULE,
+    .open  = demo_open,
     .read  = demo_read,
     .write = demo_write,
 };
 
 static int __init demo_init(void)
 {
-    if (alloc_chrdev_region(&devno, 0, 1, DEV_NAME))
+    int ret;
+
+    demo = kzalloc(sizeof(*demo), GFP_KERNEL);
+    if (!demo)
         return -ENOMEM;
-    cdev_init(&demo_cdev, &demo_fops);
-    if (cdev_add(&demo_cdev, devno, 1))
-        return -EIO;
+    mutex_init(&demo->lock);
+
+    ret = alloc_chrdev_region(&devno, 0, 1, DEV_NAME);
+    if (ret)
+        goto err_free;
+
+    cdev_init(&demo->cdev, &demo_fops);
+    demo->cdev.owner = THIS_MODULE;
+    ret = cdev_add(&demo->cdev, devno, 1);
+    if (ret)
+        goto err_region;
+
+    demo_class = class_create(DEV_NAME);        /* 6.4+；老版本传 THIS_MODULE */
+    if (IS_ERR(demo_class)) {
+        ret = PTR_ERR(demo_class);
+        goto err_cdev;
+    }
+
+    if (IS_ERR(device_create(demo_class, NULL, devno, NULL, DEV_NAME))) {
+        ret = -ENODEV;
+        goto err_class;
+    }
+
     pr_info("demo: major=%d minor=%d\n", MAJOR(devno), MINOR(devno));
     return 0;
+
+err_class:
+    class_destroy(demo_class);
+err_cdev:
+    cdev_del(&demo->cdev);
+err_region:
+    unregister_chrdev_region(devno, 1);
+err_free:
+    kfree(demo);
+    demo = NULL;
+    return ret;
 }
 
 static void __exit demo_exit(void)
 {
-    cdev_del(&demo_cdev);
+    device_destroy(demo_class, devno);
+    class_destroy(demo_class);
+    cdev_del(&demo->cdev);
     unregister_chrdev_region(devno, 1);
+    kfree(demo);
 }
 
 module_init(demo_init);
 module_exit(demo_exit);
 MODULE_LICENSE("GPL");
 ```
+
+这段代码的语义要明确写进注释或文档，否则用户态会猜：
+
+- **单实例共享设备**：所有 `open` 指向同一个 `demo`，缓冲区共享，靠 `mutex` 串行化
+- **`write` 从 `*off` 开始写**，超过 256 字节的部分不写，返回实际字节数；这不是「截断」，是标准的部分写
+- **`read` 到 `len` 返回 0**，符合 EOF 语义
+- **`copy_from_user` 失败返回 `-EFAULT`**，不会留下「写了一半还算成功」的返回值
+- **初始化失败按注册的逆序回滚**，最后释放 `demo`
+
+如果产品需要每个打开者独立缓冲，把 `buf` 和 `len` 放进 `open` 里 `kzalloc` 的结构，`f->private_data` 指向它，`release` 里释放；不要在全局变量上假装多实例。
+
+验收要覆盖五个场景，缺一个都不算调通：
+
+| 场景 | 命令 | 预期 |
+| --- | --- | --- |
+| 普通写读 | `printf abc > /dev/demo; cat /dev/demo` | 输出 `abc` |
+| 偏移写 | 两个 `dd` 分别 `seek=0` 和 `seek=100` 写 | 两段数据都在，互不覆盖 |
+| 超长写 | `dd if=/dev/zero of=/dev/demo bs=1 count=300` | 返回 256，后 44 字节未写入 |
+| 并发写 | 两个进程各写 10 万次 | 无崩溃、无越界，ASan 无报告 |
+| 初始化失败 | 在 `cdev_add`、`class_create`、`device_create` 各注入一次失败 | 无残留 `/dev/demo`、无设备号泄漏 |
+
+并发测试用 `stress-ng --io 4` 或两个 shell 循环同时写；内核侧开 `CONFIG_DEBUG_KERNEL`、`CONFIG_DEBUG_MUTEXES`、`CONFIG_KASAN`，跑 30 分钟看 `dmesg` 有没有锁顺序警告或越界报告。
 
 **延伸**：为什么必须用 `copy_to_user`，不能直接 `memcpy`？
 
@@ -588,3 +717,5 @@ cat /proc/iomem | grep 40000000
 - [嵌入式 Linux](./embedded-linux)：交叉编译、设备树、根文件系统
 - [调试与排错](./debug)：GDB 与 oops 分析
 - [工程化能力](./engineering)：内核模块的构建与版本管理
+- [Linux 内核同步](./kernel-sync)：上下文约束与锁的选择
+- [Linux 内存管理](./linux-memory)：内核分配器与映射

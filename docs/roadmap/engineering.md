@@ -171,6 +171,69 @@ void test_pid_saturates(void)
 }
 ```
 
+### 端到端实验：一个项目跑通构建、调试、消毒器与 CI
+
+目标不是背工具名，而是用一条命令完成「构建 → 测试 → 发现越界 → CI 拦截」。目录结构：
+
+```text
+mini/
+├── CMakeLists.txt
+├── include/ring.h
+├── src/ring.c
+├── tests/test_ring.c
+└── .github/workflows/ci.yml
+```
+
+主 `CMakeLists.txt` 同时提供固件目标和主机测试目标：
+
+```cmake
+cmake_minimum_required(VERSION 3.20)
+project(mini C)
+set(CMAKE_C_STANDARD 11)
+
+add_library(ring STATIC src/ring.c)
+target_include_directories(ring PUBLIC include)
+target_compile_options(ring PRIVATE -Wall -Wextra -Werror)
+
+option(ENABLE_SANITIZERS "host sanitizers" OFF)
+if (ENABLE_SANITIZERS)
+    target_compile_options(ring PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+    target_link_options(ring PUBLIC -fsanitize=address,undefined)
+endif()
+
+enable_testing()
+add_executable(test_ring tests/test_ring.c)
+target_link_libraries(test_ring PRIVATE ring)
+add_test(NAME ring COMMAND test_ring)
+```
+
+主机上跑带消毒器的测试：
+
+```bash
+cmake -S . -B build -DENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+故意在 `ring.c` 里写一个 `buf[cap]` 越界，ASan 会直接指出文件、行号和访问宽度；构造 `INT_MAX + 1`，UBSan 会报 signed integer overflow。两个都跑过，才算真的会用消毒器。
+
+CI 只做三件事，但要求失败必须返回非零：
+
+```yaml
+name: ci
+on: [push, pull_request]
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+```
+
+注意 `ctest` 默认会把测试失败变成非零退出码；如果你自己写脚本，别用 `|| true` 把它吞掉。固件目标再单独加交叉编译 job，并在产物名里带 commit 短哈希。
+
 ### CI 做什么
 
 ```yaml
@@ -226,3 +289,5 @@ void test_pid_saturates(void)
 - [交叉编译与工具链](./toolchain)：工具链、sysroot、Buildroot 与 Yocto
 - [Linux 系统编程](./system-programming)：进程线程、IPC、epoll
 - [性能分析](./profiling)：perf、ftrace、内存问题定位
+- [CI/CD 与硬件在环](./ci-testing)：把单测、交叉编译和板卡测试接成流水线
+- [系统架构与可测试性](./architecture)：分层、HAL 与接口替身

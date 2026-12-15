@@ -64,21 +64,26 @@ void TIM3_IRQHandler(void)
 
 static volatile uint32_t alive_mask;
 
-void task_done(uint32_t bit) { alive_mask |= bit; }
+void task_done(uint32_t bit)
+{
+    /* 多任务并发置位：|= 是读-改-写，必须原子 */
+    __atomic_fetch_or(&alive_mask, bit, __ATOMIC_RELAXED);
+}
 
 void watchdog_task(void)
 {
-    if (alive_mask == TASK_ALL) {
+    uint32_t mask = __atomic_load_n(&alive_mask, __ATOMIC_ACQUIRE);
+    if (mask == TASK_ALL) {
         HAL_IWDG_Refresh(&hiwdg);
-        alive_mask = 0;
+        __atomic_store_n(&alive_mask, 0, __ATOMIC_RELEASE);
     } else {
         /* 有任务卡住了，主动记录后等复位 */
-        log_error("task stall, mask=0x%08lx", (unsigned long)alive_mask);
+        log_error("task stall, mask=0x%08lx", (unsigned long)mask);
     }
 }
 ```
 
-这样任何一个任务卡住，看门狗都会在超时后复位，而不是被别的任务“代喂”掉。
+这样任何一个任务卡住，看门狗都会在超时后复位，而不是被别的任务“代喂”掉。`volatile` 在这里只保证每次读都落到内存，置位的原子性靠 `__atomic_fetch_or`；没有 GCC 原子内建时，用关中断临界区包住 `|=`。
 
 ## 二、掉电保护
 

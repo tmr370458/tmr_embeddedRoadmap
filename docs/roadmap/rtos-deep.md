@@ -401,7 +401,108 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 
 **要点**：“用状态机 + 单任务”也能实现多任务的效果，RTOS 不是唯一解。
 
-## 五、场景题
+## 五、FreeRTOS 配置与中断约束
+
+这一节以 FreeRTOS 10.5 到 11.x 的 Cortex-M 端口为准，芯片以 STM32F103 为例。换端口时先看 `portmacro.h` 和 `port.c`，不要照搬。
+
+### 23. 哪些配置项决定了调度行为
+
+| 配置项 | 作用 | 常见取值 |
+| --- | --- | --- |
+| `configUSE_PREEMPTION` | 是否抢占式调度 | 1 |
+| `configUSE_TIME_SLICING` | 同优先级是否轮转 | 1 |
+| `configTICK_RATE_HZ` | tick 频率 | 1000 |
+| `configMAX_PRIORITIES` | 任务优先级数量 | 5 到 8 足够 |
+| `configMAX_SYSCALL_INTERRUPT_PRIORITY` | 能调 RTOS API 的中断优先级下限 | 5，对应 NVIC 优先级 5 |
+| `configKERNEL_INTERRUPT_PRIORITY` | 内核自身中断优先级 | 15，最低 |
+
+**NVIC 的数值方向要单独记**：Cortex-M 里数值越小，优先级越高。所以「优先级数值大于等于 `configMAX_SYSCALL_INTERRUPT_PRIORITY`」的中断才能调用 `FromISR`，因为它们的紧急程度不高于内核临界区。
+
+还要把优先级分组设成「全部位给抢占优先级」。如果留了子优先级，FreeRTOS 的临界区判断会和你的直觉不一致。
+
+### 24. 一个合法的 ISR 长什么样
+
+```c
+/* 假设 EXTI0_IRQn 的 NVIC 优先级设为 6，高于分界线 5 */
+void EXTI0_IRQHandler(void)
+{
+    BaseType_t woken = pdFALSE;
+
+    if (EXTI_GetITStatus(EXTI_Line0) != RESET) {
+        EXTI_ClearITPendingBit(EXTI_Line0);
+        xSemaphoreGiveFromISR(g_irq_sem, &woken);
+    }
+    portYIELD_FROM_ISR(woken);
+}
+```
+
+三条硬约束：
+
+1. ISR 里只能调 `xxxFromISR`，不能调会阻塞的 `xQueueReceive`、`vTaskDelay`
+2. ISR 的 NVIC 优先级数值必须大于等于 `configMAX_SYSCALL_INTERRUPT_PRIORITY`
+3. `portYIELD_FROM_ISR(woken)` 不能省，否则要等下一个 tick 才切换
+
+比 `configMAX_SYSCALL_INTERRUPT_PRIORITY` 更紧急的中断（比如电机换相、安全关断）可以保留，但它们不能碰任何 RTOS 对象，只能用无锁标志与任务通信。
+
+## 六、实时性怎么算，而不是怎么感觉
+
+### 25. 三个周期任务的响应时间
+
+假设三个任务，周期和 WCET 如下，单位毫秒：
+
+| 任务 | 周期 T | WCET C | 优先级 |
+| --- | --- | --- | --- |
+| A | 5 | 1 | 高 |
+| B | 10 | 2 | 中 |
+| C | 20 | 3 | 低 |
+
+固定优先级抢占式调度下，任务 C 的最坏响应时间用递推式估算：
+
+```text
+R = C + B + Σ ceil(R / T_i) × C_i     （i 为所有更高优先级任务）
+```
+
+先取 `R0 = C + B = 3 + 0 = 3`，迭代：
+
+```text
+R1 = 3 + ceil(3/5)×1 + ceil(3/10)×2 = 3 + 1 + 2 = 6
+R2 = 3 + ceil(6/5)×1 + ceil(6/10)×2 = 3 + 2 + 2 = 7
+R3 = 3 + ceil(7/5)×1 + ceil(7/10)×2 = 3 + 2 + 2 = 7
+```
+
+收敛到 7ms，小于周期 20ms，任务 C 可调度。CPU 利用率：
+
+```text
+U = 1/5 + 2/10 + 3/20 = 0.2 + 0.2 + 0.15 = 55%
+```
+
+利用率低于 100% 不代表一定可调度，必须做响应时间分析；反过来，超过某个界（Rate Monotonic 的 69.3%）也不代表一定不可调度，只是不能再用充分条件偷懒。
+
+### 26. 理论值和实测怎么对上
+
+- **WCET**：用 DWT 周期计数器或 GPIO 翻转加逻辑分析仪测，取多次最大值，再留 20% 余量
+- **中断延迟**：GPIO 在 ISR 第一行翻转，测从外部触发到翻转的时间
+- **释放抖动**：记录每次任务开始时间与理论周期的差，统计最大值和 P99
+- **阻塞时间**：在互斥量加锁/解锁处翻转 GPIO，测持锁时长
+
+实测一定比理论大，差额来自中断延迟、临界区、cache 和测量开销。报告里要写清测量方法、负载和温度，不能只给一个「响应 2ms」。
+
+## 七、故障注入与压力测试
+
+正常路径跑通不代表可靠，下面六类故障要主动制造：
+
+| 故障 | 触发方法 | 预期现象 | 观测指标 | 恢复策略 |
+| --- | --- | --- | --- | --- |
+| 栈溢出 | 把某任务栈减半，递归加深 | 水位归零或检测钩子触发 | HighWaterMark | 加大栈或减少局部变量 |
+| 堆耗尽 | 循环 `pvPortMalloc` 不释放 | 分配返回 NULL | `xPortGetFreeHeapSize` | 改静态分配 |
+| 队列满 | 停止消费者，生产者加速 | 入队超时 | 丢包计数 | 背压或丢弃最旧 |
+| 任务饥饿 | 高优先级任务死循环 | 低优先级完全不跑 | 任务心跳 | 加阻塞点或降优先级 |
+| 高频中断 | 定时器提到 100kHz | CPU 占用飙升 | 中断计数、空闲任务计数 | 降频或改 DMA |
+| 通信异常 | 拔线、注入错误帧 | 解析任务阻塞或重启 | 错误码、重连次数 | 超时、重同步、退避 |
+
+测试要有边界：故障注入只在实验板做，先备份参数区，设置硬件看门狗和限流电源；不要在产品机上直接跑堆耗尽实验。
+
+## 八、场景题
 
 ### S1 设备跑三天后死机，日志停在某个任务
 
@@ -454,7 +555,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 | Flash 没进低功耗 | 查电源模式配置 |
 | 稳压器静态电流 | 换 LDO 或 bypass 模式 |
 
-## 六、一页速查
+## 九、一页速查
 
 | 问题 | 一句话答案 |
 | --- | --- |
@@ -469,7 +570,7 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 | 任务怎么划分 | 按阻塞源，5 到 10 个 |
 | 中断能调 API 吗 | 只能调 FromISR，且优先级要低于分界线 |
 
-## 七、验收
+## 十、验收
 
 - [ ] 能画出一张任务状态迁移图，并标出哪些操作触发迁移
 - [ ] 能解释 `PendSV` 为什么是最低优先级
@@ -477,6 +578,8 @@ UBaseType_t words = uxTaskGetStackHighWaterMark(NULL);
 - [ ] 说得清三种临界区实现的取舍
 - [ ] 能给出一个真实的栈溢出排查过程
 - [ ] 能解释 `vTaskDelayUntil` 在超时后的行为
+- [ ] 能按响应时间公式算出一个三任务系统是否可调度
+- [ ] 能说出 `configMAX_SYSCALL_INTERRUPT_PRIORITY` 与 NVIC 数值方向的关系
 
 六条里能过四条，说明 RTOS 的机制已经掌握。
 

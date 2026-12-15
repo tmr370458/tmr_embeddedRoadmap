@@ -77,13 +77,36 @@ static void *net_thread(void *arg)
 
 | 需求 | 选 TCP | 选 UDP |
 | --- | --- | --- |
-| 数据不能丢（配置、告警） | ✅ | ❌ |
+| 连接存续期间不能乱序丢字节（配置、告警） | ✅ | ❌ |
 | 延迟敏感（遥测、音频） | ❌ 重传会卡 | ✅ |
 | 需要穿透 NAT | ✅ 长连接保活 | 需要额外方案 |
 | 周期性小包上报 | ✅ 配合心跳 | ✅ 更省开销 |
 | 一对多广播 | ❌ | ✅ |
 
 工程的常见做法是**主通道用 TCP，局域网发现用 UDP 广播**，两者不冲突。
+
+### TCP 的可靠，边界在哪
+
+TCP 保证的是**同一条连接内、字节流有序且不重复**：丢了会重传，乱了会排序，ACK 没到会再发。但它不保证：
+
+- 断线期间应用写入的数据还在（内核发送缓冲会随连接销毁）
+- 对端业务代码已经处理（ACK 只代表内核收到字节）
+- 重连后不重复（新连接是新的字节流）
+- 消息边界（TCP 是流，不是包）
+
+所以「TCP 数据不能丢」这句话只在连接存活期间成立。要做到业务级不丢，需要应用层 ACK 加持久化：
+
+```text
+设备：消息写入本地队列 → 发送 → 等待应用 ACK
+服务端：收到 → 落库（带 msg_id 唯一约束）→ 返回 ACK
+设备：收到 ACK 才删除本地记录；超时重发，msg_id 不变
+```
+
+`msg_id` 由设备生成并持久化，服务端用唯一索引去重。这样即使 QoS 1 重复投递，业务也只执行一次。
+
+MQTT QoS 2 的四次握手解决的是「这条 PUBLISH 报文在协议层不重复交付」，它不能原子地覆盖你的数据库写入、GPIO 动作或第三方 API 调用。业务层的 exactly-once 只能靠**幂等键 + 事务/去重表**实现；做不到时，就明确接受「至少一次 + 幂等」。
+
+验证方法：拔网线 30 秒再恢复，观察服务端是否收到重复 `msg_id`、设备是否在收到 ACK 前重复发送、数据库是否有唯一约束冲突。只测「在线时能收到」说明不了任何问题。
 
 ## 三、MQTT 的关键概念
 
@@ -94,7 +117,7 @@ static void *net_thread(void *arg)
 | 主题 `topic` | 层级路径，如 `plant/line1/temp` | 层级设计混乱，后期无法批量订阅 |
 | QoS 0 | 最多一次，不重传 | 丢包就没了，适合高频遥测 |
 | QoS 1 | 至少一次，可能重复 | 接收端必须幂等 |
-| QoS 2 | 恰好一次，四次握手 | 开销大，嵌入式少用 |
+| QoS 2 | 协议层恰好一次，四次握手 | 只保证 MQTT 报文不重复交付，不保证业务副作用只执行一次 |
 | 保留消息 `retain` | 服务器保存最后一条，新订阅立即收到 | 状态类数据必用，否则新客户端看不到当前值 |
 | 遗嘱 `will` | 客户端异常断开时服务器代发 | 掉线告警的关键 |
 | 心跳 `keepalive` | 超过 1.5 倍时间无包则判定掉线 | 设太大掉线发现慢，太小费流量 |
@@ -115,32 +138,62 @@ static void *net_thread(void *arg)
 这是嵌入式网关和普通网络程序最大的区别：**网络不可靠是常态，数据不能因为断网就丢**。
 
 ```c
-/* 环形缓冲：满了就丢最旧的，并计数 */
+#define ITEM_SIZE  64
+#define CACHE_CAP  256
+
+/* 定长槽环形缓冲：单生产者单消费者，满时拒绝新数据 */
 typedef struct {
-    uint8_t buf[CACHE_SIZE];
-    size_t  head, tail, count;
+    uint8_t  slot[CACHE_CAP][ITEM_SIZE];
+    uint16_t len[CACHE_CAP];
+    uint32_t head, tail, count;
     uint32_t dropped;
 } cache_t;
 
 bool cache_push(cache_t *c, const void *item, size_t len)
 {
-    if (c->count == CACHE_CAP) {
-        c->tail = (c->tail + 1) % CACHE_CAP;   /* 覆盖最旧 */
-        c->count--;
-        c->dropped++;
+    if (item == NULL || len == 0 || len > ITEM_SIZE)
+        return false;                       /* 超长直接拒绝，不截断 */
+    uint32_t n = __atomic_load_n(&c->count, __ATOMIC_RELAXED);
+    if (n > CACHE_CAP)
+        return false;                       /* 状态已损坏 */
+
+    if (n == CACHE_CAP) {
+        c->dropped++;                       /* 丢新：保完整历史 */
+        return false;
     }
-    memcpy(c->buf + c->head * ITEM_SIZE, item, len);
-    c->head = (c->head + 1) % CACHE_CAP;
-    c->count++;
+
+    memcpy(c->slot[c->head], item, len);
+    c->len[c->head] = (uint16_t)len;
+    __atomic_store_n(&c->head, (c->head + 1u) % CACHE_CAP, __ATOMIC_RELEASE);
+    __atomic_fetch_add(&c->count, 1u, __ATOMIC_RELAXED);
+    return true;
+}
+
+bool cache_pop(cache_t *c, void *out, size_t cap, size_t *out_len)
+{
+    if (__atomic_load_n(&c->count, __ATOMIC_ACQUIRE) == 0)
+        return false;
+    size_t n = c->len[c->tail];
+    if (n > cap)
+        return false;                       /* 调用方缓冲区太小 */
+    memcpy(out, c->slot[c->tail], n);
+    *out_len = n;
+    __atomic_store_n(&c->tail, (c->tail + 1u) % CACHE_CAP, __ATOMIC_RELEASE);
+    __atomic_fetch_sub(&c->count, 1u, __ATOMIC_RELAXED);
     return true;
 }
 ```
 
-三个必须想清楚的问题：
+这段代码的边界条件写死了：`len == 0` 拒绝、`len > ITEM_SIZE` 拒绝、空队列返回 false、满队列覆盖最旧并计数。`count` 和 `head` 的并发更新只在单生产者单消费者下成立；多生产者要么加互斥量，要么把整个结构换成带 CAS 的无锁队列。
+
+四个必须想清楚的问题：
 
 1. **缓存放哪**：RAM 重启就丢，Flash 有寿命。折中做法是 RAM 缓存 + 定期落盘关键数据
 2. **满了丢谁**：丢最旧的（保最新状态）还是丢最新的（保完整历史），取决于业务
 3. **补传顺序**：按时间正序补，否则服务器看到的数据会倒流
+4. **记录边界**：定长槽最简单；变长记录必须存长度并校验，不能只 `memcpy` 到字节数组里再按固定步长切
+
+测试用例至少覆盖：`len = 0`、`len = ITEM_SIZE`、`len = ITEM_SIZE + 1`、空队列、刚好满、环绕一圈、连续覆盖 1000 次、生产消费并发跑 10 分钟。开 ASan/UBSan 跑一遍，确认没有越界和未定义行为。
 
 Flash 落盘要用**追加写 + 循环覆盖**，不要每次重写整个文件，那会迅速写坏扇区。
 
@@ -209,3 +262,4 @@ static void check_link(app_t *a, uint32_t now_ms)
 - [初始化系统与启动优化](./systemd)：让网关服务开机自启并可控
 - [通信协议](./protocols)：串口侧的帧协议，网关的另一半
 - [性能分析](./profiling)：长跑之后怎么找泄漏与卡顿
+- [Linux 网络协议栈](./linux-netstack)：从 socket 到网卡的完整路径

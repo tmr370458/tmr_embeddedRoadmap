@@ -51,6 +51,41 @@ arm-linux-gnueabihf-gcc
 
 **第二个坑**：软浮点和硬浮点的库不能混用。`gnueabi` 编出来的 `.so` 拿到 `gnueabihf` 的系统上，链接期就会报 ABI 不兼容。
 
+### 三元组只是标签，不是完整契约
+
+`arm-linux-gnueabihf` 这四段分别描述「架构、内核、libc/ABI、浮点」，但同一条三元组在不同发行版里仍可能对应不同的 glibc 版本、不同的动态加载器路径和不同的默认 CPU 参数。**不能只凭工具链名字推断目标系统一定能跑。**
+
+把下面五件事分开看：
+
+| 概念 | 回答什么问题 | 怎么查 |
+| --- | --- | --- |
+| target tuple | 编译器面向哪个架构和 OS | `gcc -dumpmachine` |
+| ABI | 寄存器怎么传参、结构体怎么布局、浮点怎么传 | `readelf -h` 看 flags，`readelf -A` 看属性 |
+| libc | 链接的是 glibc、musl 还是 uClibc | `readelf -d` 看 `NEEDED`，或 `ldd` |
+| 动态加载器 | 程序启动时由谁加载 | `readelf -l` 看 `interpreter` |
+| sysroot | 编译时去哪找头和库 | `gcc -print-sysroot`，`-v` 看搜索路径 |
+
+三个命令要成为习惯：
+
+```bash
+# 1. 工具链自称面向谁
+arm-linux-gnueabihf-gcc -dumpmachine
+
+# 2. 产物到底是什么架构、什么解释器、依赖哪些库
+file hello
+readelf -h hello | grep -E 'Class|Machine|Flags'
+readelf -l hello | grep interpreter
+readelf -d hello | grep NEEDED
+
+# 3. 编译时实际用了哪个 sysroot
+arm-linux-gnueabihf-gcc -print-sysroot
+arm-linux-gnueabihf-gcc -v -E -x c /dev/null 2>&1 | sed -n '/search starts here/,/End of search list/p'
+```
+
+典型反例：`arm-linux-musleabihf` 和 `arm-linux-gnueabihf` 架构相同、浮点约定相同，但 libc 不同，动态加载器也不同。把 musl 产物丢到 glibc 根文件系统里，现象就是 `No such file or directory`，因为 `/lib/ld-musl-armhf.so.1` 不存在。
+
+结论：**三元组用来选工具链，ELF 信息用来验证产物，sysroot 用来保证编译期一致，目标 rootfs 用来保证运行期一致。** 四件事都对齐，才算交叉编译成功。
+
 ## 二、sysroot
 
 ### 它是什么
