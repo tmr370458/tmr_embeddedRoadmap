@@ -32,20 +32,23 @@ tags: [交叉编译, 工具链, sysroot, Buildroot]
 ```text
 arm-linux-gnueabihf-gcc
  │    │      │   │
- │    │      │   └── ABI：hard-float，硬件浮点传参
- │    │      └────── libc 与 ABI：gnu = glibc，eabi = 嵌入式 ABI
+ │    │      │   └── 浮点约定：hf = hard-float（寄存器传浮点参数）
+ │    │      └────── ABI/libc 组合标签：gnu、eabi、musl 是命名约定，不等于完整契约
  │    └───────────── 目标操作系统：linux
  └────────────────── 目标架构：arm
 ```
+
+注意：`gnu` 这一段只说明命名习惯，`eabi` 也不是「嵌入式 ABI」的意思（EABI 是 ARM 的调用规范，几乎所有现代 ARM Linux 工具链都遵守）。真正链接的 libc、动态加载器和 ABI 版本，要以工具链配置和产物 ELF 信息为准，见本节后面的「三元组只是标签，不是完整契约」。
 
 常见几种，别用错：
 
 | 三元组 | 目标 | 典型芯片 |
 | --- | --- | --- |
 | `arm-none-eabi-` | 裸机，无 OS | Cortex-M（STM32） |
-| `arm-linux-gnueabi-` | ARM + glibc + 软浮点 | 老 ARM9 / ARM11 |
-| `arm-linux-gnueabihf-` | ARM + glibc + 硬浮点 | Cortex-A7/A9（32 位） |
-| `aarch64-linux-gnu-` | ARM64 | Cortex-A53/A72 |
+| `arm-linux-gnueabi-` | ARM Linux，软件浮点调用约定，常见为 glibc 工具链 | 老 ARM9 / ARM11 |
+| `arm-linux-gnueabihf-` | ARM Linux，硬件浮点调用约定，常见为 glibc 工具链 | Cortex-A7/A9（32 位） |
+| `arm-linux-musleabihf-` | ARM Linux，musl libc + 硬浮点 | 小型 rootfs、容器 |
+| `aarch64-linux-gnu-` | ARM64 Linux，常见为 glibc 工具链 | Cortex-A53/A72 |
 
 **最容易踩的坑**：用 `arm-none-eabi-` 去编 Linux 程序，会报一堆 `undefined reference to _exit`，因为裸机工具链没有 libc 的 syscall 层。
 
@@ -53,7 +56,7 @@ arm-linux-gnueabihf-gcc
 
 ### 三元组只是标签，不是完整契约
 
-`arm-linux-gnueabihf` 这四段分别描述「架构、内核、libc/ABI、浮点」，但同一条三元组在不同发行版里仍可能对应不同的 glibc 版本、不同的动态加载器路径和不同的默认 CPU 参数。**不能只凭工具链名字推断目标系统一定能跑。**
+`arm-linux-gnueabihf` 这四段大致描述「架构、内核、ABI/libc 命名、浮点约定」；同一条三元组在不同发行版里仍可能对应不同的 libc 版本、不同的动态加载器路径和不同的默认 CPU 参数。**不能只凭工具链名字推断目标系统一定能跑。**
 
 把下面五件事分开看：
 

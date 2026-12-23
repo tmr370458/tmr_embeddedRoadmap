@@ -58,6 +58,15 @@ pmap -x $PID                 # 更易读的汇总
 
 **常见误判**：`maps` 里的地址是虚拟地址，大小不等于物理内存占用。一个 `mmap` 了 1GB 文件但只读了几页的进程，RSS 可能只有几 MB。
 
+### RSS、PSS 与 Page Cache 不是一回事
+
+- **普通 `read()` 的 Page Cache**：属于全局页缓存，通常不计入调用进程的 RSS，只在 `free`/`meminfo` 的 Cached 里看到
+- **文件映射页（`mmap`）**：进程访问并驻留的文件页会计入该进程的 RSS；多进程共享时，RSS 会重复计算，PSS 会按共享进程数分摊
+- **匿名页**：堆、栈、`malloc` 得到并触碰过的页，计入 RSS；`fork` 后写时复制才变成私有页
+- **分配器保留内存**：`free()` 之后 glibc 不一定会还给内核，RSS 不降但不算泄漏，看 `smaps` 的 `Heap` 和 `malloc_info()`
+
+`smaps` 里最有用的是 `Anonymous`、`Private_Dirty`、`Shared_Clean`、`Pss` 和 `Rss`。判断泄漏看 `Anonymous`/`Private_Dirty` 是否持续单调上升；判断共享成本看 `Pss`；怀疑文件映射看 `Shared_Clean` 和对应文件路径。
+
 ## 二、页表、TLB 与缺页
 
 CPU 访问虚拟地址，先查 TLB；TLB 不命中就查页表；页表项不存在或权限不符，触发缺页异常。三条路径要分清：
@@ -66,7 +75,10 @@ CPU 访问虚拟地址，先查 TLB；TLB 不命中就查页表；页表项不�
 | --- | --- | --- | --- |
 | Minor fault | 页在内存里，只是没建立映射 | 低 | 首次访问匿名页、COW |
 | Major fault | 页不在内存，要读磁盘 | 高 | 文件映射首次读、换出页 |
-| Invalid fault | 地址非法或权限错 | 进程收到 SIGSEGV | 野指针、越界 |
+| Invalid fault（SIGSEGV） | 地址未映射、权限不符、空指针 | 进程收到 SIGSEGV | 野指针、越界、写只读页 |
+| Invalid fault（SIGBUS） | 映射有效但后端无法提供该页 | 进程收到 SIGBUS | 访问超出文件当前长度的映射区、文件被截断、某些架构的非对齐访问 |
+
+`SIGSEGV` 和 `SIGBUS` 不要都叫「段错误」：对文件做 `mmap` 后，如果另一个进程把文件截短，再访问被截掉的页会收到 `SIGBUS`；按页对齐映射后读取超过文件末尾的部分也可能触发它。
 
 观测：
 
@@ -171,7 +183,7 @@ kill $PID
 | 现象 | 根因 | 处理 |
 | --- | --- | --- |
 | `free` 很少但系统正常 | Page Cache 可回收 | 看 `available`，不要看 `free` |
-| RSS 涨但无泄漏 | 页缓存计入 RSS | 看 `smaps` 的 Private/Shared |
+| RSS 涨但无泄漏 | 匿名页、文件映射驻留或分配器保留，不一定是 Page Cache | 看 `smaps` 的 Anonymous/Private_Dirty/Pss，区分映射与 `read` |
 | 分配大块失败 | 虚拟地址碎片或 overcommit | 查 `overcommit_memory`、`buddyinfo` |
 | `write` 成功但断电丢数据 | 没 `fsync` | 关键路径显式同步 |
 | 容器随机被杀 | cgroup 内存上限 | 看 `memory.events`，调上限或修泄漏 |

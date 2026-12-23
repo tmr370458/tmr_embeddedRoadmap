@@ -208,26 +208,37 @@ NVIC_SetVectorTable(APP_BASE_ADDR, 0);
 
 ### Bootloader 跳转
 
-```c
-typedef void (*app_entry_t)(void);
+完整版（含汇编交接、NVIC 清理范围、FPU 与 Cache 处理）见 [Bootloader 与 OTA](./bootloader) 第三节。最小示例如下，适用于单核 Cortex-M3/M4：
 
-void jump_to_app(uint32_t app_addr)
+```c
+extern void handoff_to_app(uint32_t sp, uint32_t entry);  /* 汇编：msr msp; bx r1 */
+
+int jump_to_app(uint32_t app_addr)
 {
     uint32_t sp = *(volatile uint32_t *)app_addr;
     uint32_t pc = *(volatile uint32_t *)(app_addr + 4);
 
-    /* 校验栈顶是否合法,防止跳到空片 */
-    if ((sp & 0xFFF00000) != 0x20000000) {
-        return;
-    }
+    if ((sp & 0x3u) != 0 || sp < 0x20000000u || sp > 0x20020000u)
+        return -1;
+    if ((pc & 1u) == 0)
+        return -1;
 
-    /* 关中断、关外设,避免状态污染 */
     __disable_irq();
     SysTick->CTRL = 0;
+    for (size_t i = 0; i < sizeof(NVIC->ICER) / sizeof(NVIC->ICER[0]); i++) {
+        NVIC->ICER[i] = 0xFFFFFFFFu;
+        NVIC->ICPR[i] = 0xFFFFFFFFu;
+    }
+    __set_BASEPRI(0);
+    __set_FAULTMASK(0);
+    __set_PSP(0);
+    __set_CONTROL(0);
 
     SCB->VTOR = app_addr;
-    __set_MSP(sp);
-    ((app_entry_t)pc)();
+    __DSB();
+    __ISB();
+    handoff_to_app(sp, pc);   /* 设 MSP 后立刻 bx，不再执行 C 代码 */
+    return -1;
 }
 ```
 
@@ -236,6 +247,8 @@ void jump_to_app(uint32_t app_addr)
 1. **校验栈顶地址**，否则跳到空白 Flash 会 HardFault
 2. **关全局中断和 SysTick**，否则 App 可能一进去就被旧中断打断
 3. **设 VTOR**，否则中断跑飞
+
+不要写成 `__set_MSP(sp); ((void (*)(void))pc)();`：切换 MSP 后编译器仍可能访问栈，交接必须放进汇编。
 
 ### A/B 分区升级
 

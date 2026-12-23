@@ -174,10 +174,11 @@ typedef struct conn {
     int fd;
     uint8_t *out;
     size_t out_len, out_off;
-    int want_write;
+    int peer_eof;        /* 对端已 shutdown(SHUT_WR) 或 recv 返回 0 */
+    int want_write;      /* 当前是否已注册 EPOLLOUT */
 } conn_t;
 
-/* 返回 0 表示发完，1 表示还有剩余，-1 表示出错 */
+/* 返回 0 表示发完，1 表示还有剩余，-1 表示致命错误 */
 int conn_flush(conn_t *c)
 {
     while (c->out_off < c->out_len) {
@@ -197,35 +198,106 @@ int conn_flush(conn_t *c)
     return 0;
 }
 
+/* ET 读循环：返回 1 表示正常读完，0 表示对端 EOF，-1 表示致命错误 */
+int conn_read(conn_t *c)
+{
+    for (;;) {
+        uint8_t buf[4096];
+        ssize_t n = recv(c->fd, buf, sizeof buf, 0);
+        if (n > 0) {
+            if (handle_input(c, buf, (size_t)n) < 0)  /* 可能调用 conn_queue_send */
+                return -1;
+            continue;
+        }
+        if (n == 0) {
+            c->peer_eof = 1;
+            return 0;
+        }
+        if (errno == EINTR)
+            continue;
+        if (errno == EAGAIN || errno == EWOULDBLOCK)
+            return 1;
+        return -1;
+    }
+}
+
+/* 只有输出缓冲非空时才注册 EPOLLOUT */
+void conn_update_events(conn_t *c)
+{
+    uint32_t ev = EPOLLIN | EPOLLET | EPOLLRDHUP;
+    if (c->out_off < c->out_len)
+        ev |= EPOLLOUT;
+    c->want_write = (c->out_off < c->out_len);
+    struct epoll_event e = { .events = ev, .data.ptr = c };
+    if (epoll_ctl(ep, EPOLL_CTL_MOD, c->fd, &e) < 0 && errno != ENOENT)
+        conn_close(c);
+}
+
+/* 应用层要发送数据时调用：追加到 out，尝试发送，按需开关 EPOLLOUT */
+int conn_queue_send(conn_t *c, const uint8_t *data, size_t len)
+{
+    /* 这里省略扩容与上限检查：out 必须预留空间，超限返回 -ENOBUFS */
+    memcpy(c->out + c->out_len, data, len);
+    c->out_len += len;
+
+    int r = conn_flush(c);
+    if (r < 0) {
+        conn_close(c);
+        return -1;
+    }
+    conn_update_events(c);
+    return 0;
+}
+
 void conn_on_event(conn_t *c, uint32_t ev)
 {
-    if (ev & (EPOLLERR | EPOLLHUP)) {
+    if (ev & EPOLLERR) {
         conn_close(c);
         return;
     }
-    if (ev & EPOLLIN)
-        conn_read(c);                 /* ET 下必须读到 EAGAIN */
-    if (ev & EPOLLOUT)
-        conn_flush(c);
-    if (ev & EPOLLRDHUP)
-        conn_shutdown_write(c);       /* 对端半关闭，先把剩余数据发完 */
 
-    int left = conn_flush(c);
-    if (left == 1 && !c->want_write) {
-        c->want_write = 1;
-        epoll_ctl(ep, EPOLL_CTL_MOD, c->fd,
-                  &(struct epoll_event){ .events = EPOLLIN | EPOLLOUT | EPOLLET | EPOLLRDHUP,
-                                         .data.ptr = c });
-    } else if (left == 0 && c->want_write) {
-        c->want_write = 0;
-        epoll_ctl(ep, EPOLL_CTL_MOD, c->fd,
-                  &(struct epoll_event){ .events = EPOLLIN | EPOLLET | EPOLLRDHUP,
-                                         .data.ptr = c });
+    if (ev & EPOLLIN) {
+        int r = conn_read(c);
+        if (r < 0) {
+            conn_close(c);
+            return;
+        }
     }
+
+    /* 对端半关闭：只表示它不再发数据，本端仍要把 out 里剩下的发完 */
+    if (ev & (EPOLLRDHUP | EPOLLHUP))
+        c->peer_eof = 1;
+
+    if (ev & (EPOLLOUT | EPOLLHUP)) {
+        int r = conn_flush(c);
+        if (r < 0) {
+            conn_close(c);
+            return;
+        }
+        conn_update_events(c);
+    }
+
+    /* 销毁条件：对端不再发，且本端待发数据已经清空 */
+    if (c->peer_eof && c->out_off == c->out_len)
+        conn_close(c);
 }
 ```
 
-四个边界必须测试：客户端只读不写导致发送缓冲满、一次 `send` 只写一半、`EINTR` 打断、对端 `shutdown(SHUT_WR)` 后仍要收完剩余数据。`EPOLLOUT` 平时不要常开，否则 `epoll_wait` 会一直空转。
+状态可以画成下面这张图：
+
+```text
+OPEN ──recv 返回 0 或 EPOLLRDHUP──► PEER_EOF（仍可发送，out 非空时保留 EPOLLOUT）
+  │                                      │
+  │ send 返回 EAGAIN                     │ out 发完
+  ▼                                      ▼
+PENDING_OUT（注册 EPOLLOUT）──────► CLOSE
+  │ EPOLLERR / send 返回 EPIPE 等
+  └──────────────────────────────────► CLOSE
+```
+
+四个边界必须测试：客户端只读不写导致发送缓冲满、一次 `send` 只写一半、`EINTR` 打断、对端 `shutdown(SHUT_WR)` 后仍要收完剩余数据。对端半关闭不等于本端立刻关闭；`EPOLLOUT` 只在输出缓冲非空时注册，否则 `epoll_wait` 会一直空转。
+
+示例里的 `conn_close()` 必须是幂等的：把 `c->fd` 置为 -1，移除 epoll 注册，释放缓冲，并且事件循环在每次回调后检查 `c->fd < 0`，避免半关闭路径上重复释放。
 
 ### 一个最小的事件循环
 

@@ -114,11 +114,19 @@ NVIC_Init(&nvic);
 
 ### 串口 + DMA + 空闲中断
 
-收不定长数据的最佳方案，不用轮询、不用逐字节中断：
+这是收不定长帧的常用方案，但不是所有场景的通用最佳解：它只解决「知道一帧结束」，**不解决 CPU 处理期间 DMA 继续写入的覆盖问题**。先分清两种 DMA 模式：
+
+| 模式 | 行为 | 适用 | 风险 |
+| --- | --- | --- | --- |
+| Normal | 收满 `BufferSize` 停止，需软件重装 | 一次一帧、帧长有上限 | IDLE 到重装之间有窗口，期间到达的字节会丢 |
+| Circular | 收满自动回绕，永不停止 | 连续流、背靠背帧 | 消费者落后超过一圈，旧数据被覆盖且无法恢复 |
+
+**Normal 模式**的示例（只演示「抓长度 + 尽快搬走」，不要在中断里原地解析长帧）：
 
 ```c
 static uint8_t  rx_buf[256];
 static uint16_t rx_len;
+static volatile bool rx_ready;
 
 void uart1_init(void)
 {
@@ -149,9 +157,10 @@ void USART1_IRQHandler(void)
         (void)tmp;
 
         rx_len = sizeof(rx_buf) - DMA_GetCurrDataCounter(DMA1_Channel5);
-        /* 处理 rx_buf[0..rx_len-1] */
+        /* 只做标记；主循环把 rx_buf 拷走后，再通知这里重装 */
+        rx_ready = true;
 
-        /* 重新装填,准备下一帧 */
+        /* 重新装填会打开接收窗口：先关 DMA 再改计数，窗口内到达的字节会丢 */
         DMA_Cmd(DMA1_Channel5, DISABLE);
         DMA_SetCurrDataCounter(DMA1_Channel5, sizeof(rx_buf));
         DMA_Cmd(DMA1_Channel5, ENABLE);
@@ -159,11 +168,75 @@ void USART1_IRQHandler(void)
 }
 ```
 
+这段代码的接收窗口问题：从 IDLE 到重新 `ENABLE` 之间，USART 仍在收字节但 DMA 不写入，新到的字节会丢。要无损，用下面的循环模式，或者用双缓冲并在 IDLE 时交换缓冲区。
+
+**Circular 模式 + 处理游标**的骨架：
+
+```c
+#define RX_SIZE 512u
+static uint8_t  rx_buf[RX_SIZE];
+static volatile uint16_t rx_tail;      /* 已处理到的位置 */
+static volatile uint32_t rx_dropped;   /* 溢出丢字节计数 */
+
+void uart1_init_circular(void)
+{
+    /* 同 Normal 配置，只改： */
+    // dma.DMA_Mode = DMA_Mode_Circular;
+    /* 打开 HT、TC、IDLE 三个中断 */
+    DMA_ITConfig(DMA1_Channel5, DMA_IT_HT | DMA_IT_TC, ENABLE);
+}
+
+static void uart_rx_poll_from_isr(void)
+{
+    uint16_t head = (uint16_t)(RX_SIZE - DMA_GetCurrDataCounter(DMA1_Channel5));
+    if (head == rx_tail)
+        return;
+
+    if (head > rx_tail) {
+        /* 把 [rx_tail, head) 拷贝到消费队列，不在 ISR 里解析 */
+        rx_enqueue_isr(rx_buf + rx_tail, head - rx_tail);
+    } else {
+        rx_enqueue_isr(rx_buf + rx_tail, RX_SIZE - rx_tail);
+        rx_enqueue_isr(rx_buf, head);
+    }
+    rx_tail = head;
+}
+
+void USART1_IRQHandler(void)
+{
+    if (USART_GetITStatus(USART1, USART_IT_IDLE) != RESET) {
+        volatile uint32_t tmp = USART1->SR;
+        tmp = USART1->DR;
+        (void)tmp;
+        uart_rx_poll_from_isr();
+    }
+}
+
+void DMA1_Channel5_IRQHandler(void)
+{
+    if (DMA_GetITStatus(DMA1_IT_HT5) != RESET) {
+        DMA_ClearITPendingBit(DMA1_IT_HT5);
+        uart_rx_poll_from_isr();          /* 半满，先取走一半，别等回绕 */
+    }
+    if (DMA_GetITStatus(DMA1_IT_TC5) != RESET) {
+        DMA_ClearITPendingBit(DMA1_IT_TC5);
+        uart_rx_poll_from_isr();          /* 全满，取走另一半 */
+    }
+}
+```
+
+循环模式的关键约束：
+
+- **HT/TC 必须处理**。只在 IDLE 里取数据，连续长流会被 DMA 绕一圈覆盖
+- **处理期间 DMA 仍在写**：ISR 只做「拷贝到队列 + 更新游标」，解析放主循环或任务里
+- **溢出必须计数**。消费队列满时应丢弃并累加 `rx_dropped`；如果消费者落后超过 `RX_SIZE`，旧数据已被覆盖，无法靠游标恢复
+- **Isr 与主循环共享游标**：`rx_tail` 只由处理侧写；若主循环也参与，必须用临界区或原子操作
+
 三个坑：
 
 1. **清 IDLE 必须读 SR 再读 DR**，只读 SR 清不掉
 2. DMA 配置完要**先清再重装**，直接改计数器不生效
-3. `rx_len` 在重新装填前算出来，顺序错了就变成 0
+3. `rx_len`（Normal）或 `head`（Circular）必须在重装/处理前算出来，顺序错了就变成 0
 
 ### DMA 通道映射
 

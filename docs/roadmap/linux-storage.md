@@ -53,11 +53,11 @@ tags: [Linux, 存储, 文件系统, Page Cache, fsync]
 | `O_DIRECT` | 绕过 Page Cache，对齐要求严格 | 高，需自己做缓存 | 数据库、特定设备 |
 
 ```c
-/* 正确的事务提交顺序 */
-write(fd, record, len);
-fsync(fd);              /* 数据先落盘 */
-write(meta_fd, &commit, sizeof(commit));
-fsync(meta_fd);         /* 再写提交标记 */
+/* 正确的事务提交顺序；write_full 与 fsync_retry 见下文 */
+if (write_full(fd, record, len) != 0) return -1;
+if (fsync_retry(fd) != 0) return -1;          /* 数据先落盘 */
+if (write_full(meta_fd, &commit, sizeof commit) != 0) return -1;
+if (fsync_retry(meta_fd) != 0) return -1;     /* 再写提交标记 */
 ```
 
 顺序反了，掉电后会出现「提交标记在，数据不在」。
@@ -98,19 +98,75 @@ ext4 的 `data=ordered` 保证数据先于元数据落盘，但**不保证你的
 - 或使用支持事务的数据库
 
 ```c
-/* 原子替换配置文件 */
-int fd = open("conf.tmp", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-write(fd, buf, len);
-fsync(fd);
-close(fd);
-rename("conf.tmp", "conf");
-/* 还要 fsync 父目录，确保 rename 本身落盘 */
-int dfd = open(".", O_RDONLY | O_DIRECTORY);
-fsync(dfd);
-close(dfd);
+static int write_full(int fd, const void *buf, size_t len)
+{
+    const uint8_t *p = buf;
+    while (len > 0) {
+        ssize_t n = write(fd, p, len);
+        if (n > 0) {
+            p += n;
+            len -= (size_t)n;
+            continue;
+        }
+        if (n < 0 && errno == EINTR)
+            continue;
+        return -1;                 /* 包括 n == 0 和真正的错误 */
+    }
+    return 0;
+}
+
+static int fsync_retry(int fd)
+{
+    while (fsync(fd) != 0) {
+        if (errno != EINTR)
+            return -1;
+    }
+    return 0;
+}
+
+static int sync_dir(const char *dir)
+{
+    int fd = open(dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    int rc = fsync_retry(fd);
+    int saved = errno;
+    close(fd);
+    errno = saved;
+    return rc;
+}
+
+/* 原子替换：同目录临时文件 → 写全 → fsync → rename → fsync 目录 */
+int conf_update(const char *dir, const char *name,
+                const void *buf, size_t len)
+{
+    char tmp[PATH_MAX], dst[PATH_MAX];
+    snprintf(tmp, sizeof tmp, "%s/.%s.tmp", dir, name);
+    snprintf(dst, sizeof dst, "%s/%s", dir, name);
+
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (fd < 0)
+        return -1;
+
+    if (write_full(fd, buf, len) != 0 || fsync_retry(fd) != 0) {
+        close(fd);
+        unlink(tmp);
+        return -1;
+    }
+    if (close(fd) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    if (rename(tmp, dst) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    /* rename 已生效，这里失败不能删 tmp（它已不存在），返回错误让上层告警/重试 */
+    return sync_dir(dir);
+}
 ```
 
-`rename` 在同一文件系统内是原子的，但「rename 已落盘」需要目录 `fsync`。
+`rename` 在同一文件系统内是原子的，但「rename 已落盘」需要目录 `fsync`。任何一步失败都要清理临时文件；`write` 的部分写、`EINTR`、`fsync` 失败都不能当成成功。
 
 ## 六、观测：iostat、blktrace、tracepoint
 

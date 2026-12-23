@@ -145,7 +145,7 @@ struct bad {
 
 编译器为了访问效率会插入填充字节。结构体成员按大小从大到小排列，能减少 padding。
 
-**`packed` 不是协议序列化方案。** 它只是告诉编译器「不要插填充」，既不处理字节序，也不处理位域布局、版本兼容和非法输入。把收到的字节流直接强转成 `packed` 结构体指针，还可能在严格对齐的架构上触发异常，或者违反有效类型规则。
+**`packed` 不是协议序列化方案。** `__attribute__((packed))` 是 GCC/Clang 的编译器扩展，不是标准 C；它只是告诉编译器「不要插填充」，既不处理字节序，也不处理位域布局、版本兼容和非法输入。把收到的字节流直接强转成 `packed` 结构体指针，还可能在严格对齐的架构上触发异常，或者违反有效类型规则。需要一次性拷贝时，优先 `memcpy` 到对齐的普通结构体，再按字段处理。
 
 `packed` 只适合一种场景：**同一编译器、同一 ABI、双方都明确知道布局**的共享内存或寄存器映射。跨设备通信应当逐字节编解码：
 
@@ -222,52 +222,95 @@ void dispatch(const char *name, const char *arg) {
 
 ### 环形缓冲区
 
-UART 收数据最典型的场景：中断里写、主循环里读。单生产者单消费者（SPSC）可以做到无锁，但**前提比很多人想的更严格**，而且 `volatile` 本身并不构成同步。
+UART 收数据最典型的场景：**中断里写、主循环里读**，只有一个生产者、一个消费者（SPSC）。先明确场景：单核 MCU、ISR 与主循环共享，不涉及多核。
+
+**先纠正一个常见误解**：`volatile` 只约束编译器不要缓存该对象的访问；它不提供原子性，也不是内存屏障。变量对齐也不自动等于原子访问——是否原子取决于具体的指令、总线、存储类型和芯片手册的实现说明。8 位 MCU 上的 16 位索引读写可能拆成两条指令，Cortex-M 的某些对齐访问也有前提，必须查对应内核的 TRM，而不是靠「对齐了就行」。
+
+在单核 MCU 上，最不需要证明的就是**关中断临界区**版本：
 
 ```c
-#define RING_SIZE 256   /* 必须是 2 的幂 */
+#define RING_SIZE 256u   /* 必须是 2 的幂 */
 
 typedef struct {
-    uint8_t           buf[RING_SIZE];
-    volatile uint16_t head;   /* 中断里推进 */
-    volatile uint16_t tail;   /* 主循环里推进 */
+    uint8_t  buf[RING_SIZE];
+    uint16_t head;       /* ISR 写、主循环读 */
+    uint16_t tail;       /* 主循环写、ISR 读 */
 } ring_t;
 
-static inline bool ring_put(ring_t *r, uint8_t byte)
+static inline void irq_lock(uint32_t *pm)
 {
-    uint16_t next = (uint16_t)((r->head + 1u) & (RING_SIZE - 1u));
-    if (next == r->tail) {
-        return false;          /* 满了 */
-    }
-    r->buf[r->head] = byte;
-    r->head = next;            /* 最后更新 head,保证顺序 */
-    return true;
+    *pm = __get_PRIMASK();
+    __disable_irq();
+    __asm volatile("" ::: "memory");   /* 编译器屏障 */
 }
 
+static inline void irq_unlock(uint32_t pm)
+{
+    __asm volatile("" ::: "memory");
+    __set_PRIMASK(pm);
+}
+
+/* 在 ISR 中调用：put 不可重入 */
+static inline bool ring_put(ring_t *r, uint8_t byte)
+{
+    uint32_t pm;
+    bool ok = false;
+
+    irq_lock(&pm);
+    uint16_t next = (uint16_t)((r->head + 1u) & (RING_SIZE - 1u));
+    if (next != r->tail) {
+        r->buf[r->head] = byte;
+        r->head = next;
+        ok = true;
+    }
+    irq_unlock(pm);
+    return ok;
+}
+
+/* 在主循环中调用 */
 static inline bool ring_get(ring_t *r, uint8_t *byte)
 {
-    if (r->head == r->tail) {
-        return false;          /* 空了 */
+    uint32_t pm;
+    bool ok = false;
+
+    irq_lock(&pm);
+    if (r->head != r->tail) {
+        *byte = r->buf[r->tail];
+        r->tail = (uint16_t)((r->tail + 1u) & (RING_SIZE - 1u));
+        ok = true;
     }
-    *byte = r->buf[r->tail];
-    r->tail = (uint16_t)((r->tail + 1u) & (RING_SIZE - 1u));
-    return true;
+    irq_unlock(pm);
+    return ok;
 }
 ```
 
-这段代码成立需要同时满足以下条件，缺一条就可能出错：
+这个版本在**任何单核 MCU** 上都成立：两个函数都在关中断区间内完成索引和数据的读写，不依赖 `volatile` 的原子性，也不依赖编译器重排。代价是临界区，里面只做几次内存访问，长度是微秒级以内。
 
-1. **只有一个生产者、一个消费者**。多生产者必须加锁或改用原子 CAS。
-2. **索引的读写在目标平台上确实是单次原子访问**。Cortex-M 上对齐的 16 位访问是原子的；8 位 MCU 上 16 位读写可能分两条指令，必须关中断或改协议。
-3. **数据写入与索引发布之间有内存序**。`volatile` 只阻止编译器缓存访问，不保证 CPU 不重排。Cortex-M 单核通常顺序一致，但换到多核或带写缓冲的核，要在发布 `head` 前加 `__DMB()`，或用 C11 `atomic_store_explicit(..., memory_order_release)`。
-4. **消费者侧对称**：先读 `head` 再读数据，需要 acquire 语义。用 `atomic_load_explicit(..., memory_order_acquire)` 最稳。
+如果确实要无锁，就要明确写出成立条件，而不是靠 `volatile`：
 
-更可移植的写法是把索引声明为 `atomic_uint_least16_t`，用 release/acquire 配对；如果目标编译器不支持 C11 原子，就明确写出「本实现假设单核 Cortex-M、对齐 16 位访问、编译器屏障 `__DMB()`」，不要笼统说「volatile 就能免锁」。
+```c
+#include <stdatomic.h>
 
-另外两个容易错的点：
+typedef struct {
+    uint8_t buf[RING_SIZE];
+    atomic_uint_least16_t head, tail;
+} ring_atomic_t;
 
-- **容量是 `RING_SIZE - 1`**，牺牲一个字节区分空和满
-- **先写数据再动 head**，否则消费者可能读到未写完的字节
+_Static_assert(ATOMIC_INT_LOCK_FREE == 2,
+               "ISR 场景要求原子操作无锁，不能调用库函数");
+
+/* 生产者：先写数据，再 release 发布 head */
+r->buf[h] = byte;
+atomic_store_explicit(&r->head, next, memory_order_release);
+
+/* 消费者：acquire 读 head，再读数据，最后 release 推进 tail */
+```
+
+注意三点：
+
+1. **`atomic_*` 必须 lock-free**。如果编译器在 Cortex-M0 上把 16 位原子操作实现成库调用，在 ISR 里用可能不安全，必须查 `atomic_is_lock_free()` 和反汇编
+2. **生产者只写 head、消费者只写 tail**，不能两边都改同一个索引
+3. 容量是 `RING_SIZE - 1`，牺牲一个槽位区分空和满；先写数据，再发布索引
 
 ### C 对象模型与未定义行为
 

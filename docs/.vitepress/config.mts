@@ -228,20 +228,25 @@ export default defineConfig({
           ],
         },
         {
-          text: '阶段 3 · 工程与 Linux',
+          text: '阶段 3A · Linux 应用开发（必修）',
           items: [
-            { text: '工程化能力', link: '/roadmap/engineering' },
-            { text: '嵌入式 Linux', link: '/roadmap/embedded-linux' },
-            { text: '交叉编译与工具链', link: '/roadmap/toolchain' },
             { text: 'Linux 系统编程', link: '/roadmap/system-programming' },
-            { text: 'Linux 驱动开发', link: '/roadmap/linux-driver' },
-            { text: '初始化与启动优化', link: '/roadmap/systemd' },
             { text: '网络与物联网接入', link: '/roadmap/network' },
-            { text: '性能分析', link: '/roadmap/profiling' },
+            { text: '存储与 I/O（先读前两节）', link: '/roadmap/linux-storage' },
           ],
         },
         {
-          text: 'Linux 内核专题',
+          text: '阶段 3B · 嵌入式 Linux 工程',
+          items: [
+            { text: '交叉编译与工具链', link: '/roadmap/toolchain' },
+            { text: '嵌入式 Linux', link: '/roadmap/embedded-linux' },
+            { text: 'Linux 驱动开发', link: '/roadmap/linux-driver' },
+            { text: 'Bootloader 与 OTA', link: '/roadmap/bootloader' },
+            { text: '初始化与启动优化', link: '/roadmap/systemd' },
+          ],
+        },
+        {
+          text: '阶段 3C · 内核深入（选修）',
           items: [
             { text: '内存管理', link: '/roadmap/linux-memory' },
             { text: '网络协议栈', link: '/roadmap/linux-netstack' },
@@ -252,10 +257,13 @@ export default defineConfig({
           ],
         },
         {
-          text: '工程与测试',
+          text: '阶段 3D · 工程实践',
           items: [
-            { text: 'CI/CD 与 HIL', link: '/roadmap/ci-testing' },
+            { text: '工程化能力', link: '/roadmap/engineering' },
             { text: '系统架构与可测试性', link: '/roadmap/architecture' },
+            { text: 'CI/CD 与 HIL', link: '/roadmap/ci-testing' },
+            { text: '性能分析', link: '/roadmap/profiling' },
+            { text: '实践项目', link: '/roadmap/practice-projects' },
           ],
         },
       ],

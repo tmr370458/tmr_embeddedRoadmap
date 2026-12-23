@@ -34,6 +34,8 @@ tags: [Bootloader, OTA, Flash, 固件升级]
 
 ### 最小可用方案
 
+以 **STM32F103RC（256KB Flash，页大小 2KB）** 为例，所有边界都落在 2KB 页边界上：
+
 ```text
 0x08000000 ┌──────────────────┐
            │  Bootloader 16K  │  只读，出厂烧录，永不覆盖
@@ -48,17 +50,34 @@ tags: [Bootloader, OTA, Flash, 固件升级]
 
 ### 双区方案（A/B）
 
+以 **STM32F407VG（1MB Flash）** 为例。F4 的扇区大小不均匀，必须按扇区表划分，不能按「每块 128K」想当然：
+
+| 区域 | 扇区 | 起始地址 | 大小 |
+| --- | --- | --- | --- |
+| Bootloader | Sector 0–1 | `0x08000000` | 16K + 16K = 32K |
+| Slot A | Sector 2–5 | `0x08008000` | 16K×3 + 64K + 128K = 224K |
+| Slot B | Sector 6–7 | `0x08040000` | 128K×2 = 256K |
+| 标志区 | Sector 8 | `0x08080000` | 128K（只用前几 KB） |
+| 未使用 | Sector 9–11 | `0x080A0000` | 384K |
+
 ```text
 0x08000000 ┌──────────────────┐
-           │  Bootloader 32K  │
+           │  Bootloader 32K  │  Sector 0-1
 0x08008000 ├──────────────────┤
-           │  Slot A    224K  │  ← 当前运行
+           │  Slot A    224K  │  Sector 2-5，当前运行
 0x08040000 ├──────────────────┤
-           │  Slot B    224K  │  ← 下载目标
-0x08078000 ├──────────────────┤
-           │  标志区      8K  │
-0x0807A000 └──────────────────┘
+           │  Slot B    256K  │  Sector 6-7，下载目标
+0x08080000 ├──────────────────┤
+           │  标志区    128K  │  Sector 8，独立擦除
+0x080A0000 └──────────────────┘
 ```
+
+两个要点：
+
+- **A/B 镜像大小按较小的 Slot A 算**，最大 224K；Slot B 多出的 32K 不用
+- **标志区必须独占扇区**。如果按「Slot B 224K」把标志区放在 `0x08078000`，它会落在 Sector 7 里，擦 Slot B 时会把标志一起擦掉——这就是 F4 分区最常见的坑
+
+不同 F4 型号的扇区布局不一样（F401/F411 与 F405/F407 不同，F429 又不同），换芯片时重新查参考手册的 Flash sector table，不要复制上面这张表。
 
 ### 怎么选
 
@@ -115,47 +134,91 @@ KEEP(*(.isr_vector))
 
 ### 完整流程
 
-```c
-typedef void (*app_entry_t)(void);
+下面这段示例适用于**单核 Cortex-M3/M4/M7**（不使用 TrustZone）。Cortex-M0 没有 VTOR，M33 还要处理安全属性，不能直接照搬。
 
+```c
 #define APP_BASE   0x08008000u
 #define RAM_BASE   0x20000000u
 #define RAM_END    0x20020000u
 
+/* 由启动文件或独立 .S 文件提供，见下文 */
+extern void handoff_to_app(uint32_t sp, uint32_t entry);
+
+static int read_app_vector(uint32_t app_addr, uint32_t *sp, uint32_t *pc)
+{
+    *sp = *(volatile uint32_t *)app_addr;
+    *pc = *(volatile uint32_t *)(app_addr + 4);
+
+    if ((*sp & 0x3u) != 0 || *sp <= RAM_BASE || *sp > RAM_END)
+        return -1;
+    if ((*pc & 1u) == 0)              /* 必须带 Thumb 位 */
+        return -1;
+    return 0;
+}
+
 int jump_to_app(uint32_t app_addr)
 {
-    uint32_t sp = *(volatile uint32_t *)app_addr;
-    uint32_t pc = *(volatile uint32_t *)(app_addr + 4);
+    uint32_t sp, pc;
 
-    /* 1. 校验栈顶：必须在 RAM 范围内，且 4 字节对齐 */
-    if ((sp & 0x3u) != 0 || sp <= RAM_BASE || sp > RAM_END)
+    if (read_app_vector(app_addr, &sp, &pc) != 0)
         return -1;
 
-    /* 2. 校验复位向量：必须是 Thumb 指令（最低位为 1） */
-    if ((pc & 1u) == 0)
-        return -1;
-
-    /* 3. 关中断、停 SysTick、停 DMA */
+    /* 1. 关中断，停 SysTick；Bootloader 用过的外设在这里 DeInit */
     __disable_irq();
     SysTick->CTRL = 0;
     SysTick->LOAD = 0;
     SysTick->VAL  = 0;
 
-    /* 4. 清掉所有 NVIC 使能与挂起位 */
-    for (int i = 0; i < 8; i++) {
+    /* 2. 清 NVIC 使能与挂起。数组长度随芯片实现，不要写死 8 */
+    for (size_t i = 0; i < sizeof(NVIC->ICER) / sizeof(NVIC->ICER[0]); i++) {
         NVIC->ICER[i] = 0xFFFFFFFFu;
         NVIC->ICPR[i] = 0xFFFFFFFFu;
     }
 
-    /* 5. 设向量表、设栈指针、跳转 */
-    SCB->VTOR = app_addr;
-    __set_MSP(sp);
-    __enable_irq();
-    ((app_entry_t)pc)();
+    /* 3. 清异常屏蔽与线程状态。若 Bootloader 用过 FPU，先保存并清 FPCCR/FPSCR */
+    __set_BASEPRI(0);
+    __set_FAULTMASK(0);
+    __set_PSP(0);
+    __set_CONTROL(0);                 /* 回到 MSP；FPU 状态见下方说明 */
 
-    return 0;   /* 正常情况下不会到这里 */
+    /* 4. 重定位向量表，并用屏障保证后续取指看到新向量表 */
+    SCB->VTOR = app_addr;
+    __DSB();
+    __ISB();
+
+    /* 5. 最后一跳交给汇编：设 MSP 后不再执行任何普通 C 代码 */
+    handoff_to_app(sp, pc);
+    return -1;                        /* 正常情况下不会返回 */
 }
 ```
+
+对应的汇编交接例程：
+
+```asm
+    .syntax unified
+    .thumb
+    .global handoff_to_app
+    .type   handoff_to_app, %function
+/* r0 = 应用初始 MSP，r1 = 应用复位入口（bit0 已为 1） */
+handoff_to_app:
+    msr     msp, r0
+    dsb
+    isb
+    cpsie   i               /* VTOR 与 MSP 都已就绪，此时开中断是安全的 */
+    bx      r1              /* 直接切换到应用入口，不再使用旧栈 */
+    .size   handoff_to_app, . - handoff_to_app
+```
+
+**为什么必须在汇编里交接**：调用 `__set_MSP(sp)` 之后，编译器仍可能为后续 C 语句生成压栈或访问局部变量的指令；此时栈已经换成应用栈，轻则覆盖应用数据，重则 HardFault。把 `msr msp` 和 `bx r1` 放进同一个汇编例程，保证切换栈之后不再依赖旧栈。
+
+**容易漏的处理器状态**：
+
+- `CONTROL.SPSEL`：Bootloader 若切过 PSP，要回到 MSP；示例用 `__set_CONTROL(0)` 清零
+- `BASEPRI`、`FAULTMASK`：FreeRTOS 或安全库可能改过，交接前清零
+- `PRIMASK`：上面在汇编里最后一步 `cpsie i` 打开；如果选择保持关中断，App 必须在 `Reset_Handler` 里显式开，两种策略要统一
+- **FPU**：Bootloader 若用过 FPU，`CONTROL.FPCA` 和 `FPCCR` 的 `ASPEN/LSPACT` 可能残留；先清 FP 上下文，或干脆在 Bootloader 里不启用 FPU
+- **Cache（M7）**：从 Flash 搬运新固件后，交接前清干净 D-Cache、失效 I-Cache，否则可能取到旧指令
+- **NVIC**：`NVIC->ICER` 的数组长度由 CMSIS 和设备决定，示例用 `sizeof` 计算；仍要对照芯片手册确认，并关闭 Bootloader 打开过的外设时钟与 DMA
 
 ### 四个必做项的理由
 
@@ -170,10 +233,10 @@ int jump_to_app(uint32_t app_addr)
 
 ### 跳转前要不要开中断
 
-上面代码在跳转前 `__enable_irq()`，是因为 App 的 `Reset_Handler` 不一定会重新开中断。两种做法都行，但**必须统一**：
+上面的例子在汇编最后一步 `cpsie i` 开中断，因为 App 的 `Reset_Handler` 不一定会重新开中断。两种做法都行，但**必须统一**：
 
-- 方案 A：跳转前开中断，App 里不再管（如上）
-- 方案 B：跳转前保持关中断，App 的 `main` 里显式开
+- 方案 A：交接时开中断，App 里不再管（如上）
+- 方案 B：交接时保持关中断，App 的 `Reset_Handler` 或 `main` 开头显式开
 
 混用会导致“App 能跑但所有中断都不响应”，很难查。
 
@@ -289,12 +352,14 @@ Bootloader：固件 → SHA-256 → 用内置公钥验签 → 通过才跳转
 /* 标志区结构 */
 typedef struct {
     uint32_t magic;          /* 0x5A5AA5A5 表示有效 */
+    uint32_t generation;     /* 单调递增，选择最新副本 */
     uint32_t active_slot;    /* 0 = A, 1 = B */
     uint32_t pending_slot;   /* 0xFFFFFFFF = 无待切换 */
     uint32_t boot_attempts;  /* 本次升级已尝试启动次数 */
     uint32_t fw_version;
     uint32_t fw_crc;
     uint32_t struct_crc;     /* 上面所有字段的 CRC */
+    uint32_t commit;         /* 最后单独写入的提交标记 */
 } boot_flag_t;
 ```
 
@@ -316,10 +381,16 @@ if (flag.pending_slot != NONE) {
     jump_to_app(slot_addr(flag.pending_slot));
 }
 
-/* App 正常启动后，延迟 10 秒清标志 */
-void app_confirm_boot(void)
+/* App 完成关键初始化并通过自检后调用，不是固定延时后调用 */
+bool app_healthy(void)
 {
-    delay_ms(10000);
+    return sensors_ok() && comm_ready() && self_test_passed();
+}
+
+void app_try_confirm_boot(void)
+{
+    if (!app_healthy())
+        return;                  /* 不确认，等看门狗复位，Bootloader 计数后回滚 */
     flag.pending_slot = NONE;
     flag.active_slot  = current_slot();
     flag.boot_attempts = 0;
@@ -330,32 +401,84 @@ void app_confirm_boot(void)
 **两个细节决定成败**：
 
 1. `boot_attempts++` 必须在跳转**之前**写入 Flash，否则新固件一进去就崩，计数没加上，永远回滚不了
-2. App 确认要**延迟**，因为很多故障发生在启动后几百毫秒（外设初始化、第一次通信）
+2. App 确认不能只看「活了 10 秒」，要看**健康检查**：关键外设初始化成功、通信建立、必要自检通过。确认失败就不写标志，让 Bootloader 按次数回滚
 
 ### 标志区的可靠性
 
-标志区是“唯一的真相来源”，它坏了整套机制就废了。两条措施：
+标志区是“唯一的真相来源”，它坏了整套机制就废了。只靠两份 CRC 还不够：如果掉电发生在「备份已写入新数据、主副本仍是旧数据」，两份都能通过 CRC，却内容不同，必须有一个字段判断谁更新。三条措施：
 
-- **双份存储**：主副本 + 备份副本，读的时候两个都读，CRC 都对才用，只有一个对就用那个并修复另一个
-- **写入原子化**：先写备份，再写主副本，最后校验
+- **双份存储**：读两份，选「有效且 `generation` 最大」的那份
+- **有效判定**：`magic`、`commit` 标记和 `struct_crc` 三者同时通过才算有效
+- **写入顺序**：永远写较旧的那份；先写正文，再单独写 `commit`，最后回读校验
 
 ```c
-int save_flag(const boot_flag_t *f)
+static bool flag_slot_valid(const boot_flag_t *f)
+{
+    if (f->magic != 0x5A5AA5A5u || f->commit != 0xC0DED00Du)
+        return false;
+    return crc32((const uint8_t *)f, offsetof(boot_flag_t, struct_crc)) == f->struct_crc;
+}
+
+static int flag_load(boot_flag_t *out)
+{
+    boot_flag_t a, b;
+    bool ok_a = flash_read(FLAG_A_ADDR, &a, sizeof a) == 0 && flag_slot_valid(&a);
+    bool ok_b = flash_read(FLAG_B_ADDR, &b, sizeof b) == 0 && flag_slot_valid(&b);
+
+    if (!ok_a && !ok_b) return -1;
+    if (ok_a && ok_b)
+        *out = (a.generation >= b.generation) ? a : b;
+    else
+        *out = ok_a ? a : b;
+    return 0;
+}
+
+static uint32_t pick_older_flag_slot(void)
+{
+    boot_flag_t a, b;
+    bool ok_a = flash_read(FLAG_A_ADDR, &a, sizeof a) == 0 && flag_slot_valid(&a);
+    bool ok_b = flash_read(FLAG_B_ADDR, &b, sizeof b) == 0 && flag_slot_valid(&b);
+
+    if (!ok_a) return FLAG_A_ADDR;
+    if (!ok_b) return FLAG_B_ADDR;
+    return (a.generation <= b.generation) ? FLAG_A_ADDR : FLAG_B_ADDR;
+}
+
+int save_flag(boot_flag_t *f)
 {
     boot_flag_t tmp = *f;
+    boot_flag_t cur;
+    uint32_t next_gen = 1;
+
+    if (flag_load(&cur) == 0)
+        next_gen = cur.generation + 1;       /* uint32 回绕时用模比较或改 64 位 */
+
+    tmp.magic = 0x5A5AA5A5u;
+    tmp.generation = next_gen;
+    tmp.commit = 0;
     tmp.struct_crc = crc32((uint8_t *)&tmp, offsetof(boot_flag_t, struct_crc));
 
-    flash_erase(FLAG_BACKUP_ADDR, FLAG_SIZE);
-    flash_write(FLAG_BACKUP_ADDR, &tmp, sizeof(tmp));
+    /* 选择较旧的槽：无效槽优先；都有效则写 generation 较小的那个 */
+    uint32_t target = pick_older_flag_slot();
+    uint32_t commit = 0xC0DED00Du;
 
-    flash_erase(FLAG_MAIN_ADDR, FLAG_SIZE);
-    flash_write(FLAG_MAIN_ADDR, &tmp, sizeof(tmp));
+    if (flash_erase(target, FLAG_SIZE) != 0)
+        return -1;
+    if (flash_write(target, &tmp, sizeof tmp) != 0)
+        return -1;
+    if (flash_write(target + offsetof(boot_flag_t, commit), &commit, sizeof commit) != 0)
+        return -1;
+    if (flash_read(target, &cur, sizeof cur) != 0 || !flag_slot_valid(&cur))
+        return -1;
 
-    return verify_flag(FLAG_MAIN_ADDR) ? 0 : -1;
+    *f = cur;
+    return 0;
 }
 ```
 
-**掉电窗口**：擦除和写入之间断电，主副本会变成无效。所以读取逻辑必须能退回到备份副本——这就是为什么要有两份。
+**掉电窗口**：任意时刻断电，最坏情况是这次写入没生效，另一份仍是完整的旧记录；如果新记录写完了正文但 `commit` 没写进去，它会被判为无效，不会出现「两份都有效但不知道选哪份」。
+
+`generation` 用 `uint32_t` 时大约 43 亿次写入才回绕，对参数更新足够；如果确实可能回绕，改用 64 位，或用「差值转有符号比较」处理。两个槽必须位于**不同的擦除扇区**，否则擦一个会连带擦掉另一个。
 
 ## 六、OTA 传输协议
 
