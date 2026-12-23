@@ -3,6 +3,12 @@ title: 调试与排错
 description: "“能写出来”和“能修好”是两种能力。面试里问“你怎么定位一个偶发死机”，考的就是这一页。调试能力决定你交付的速度，也决定别人敢不敢把项目交给你。"
 type: knowledge
 tags: [调试, HardFault, GDB, 排错]
+platform: STM32F103 / STM32F407（Cortex-M3 / M4）
+software: arm-none-eabi-gcc 12+、GDB 13+、OpenOCD 0.12+
+refs: ARMv7-M 架构手册、GDB 与 OpenOCD 官方文档
+verified: 2026-12
+status: 理论说明
+limits: 示例以 STM32 为主，其他 Cortex-M 芯片需对照对应参考手册
 ---
 
 # 调试与排错
@@ -213,6 +219,8 @@ uint32_t stack_used_words(const uint32_t *base, uint32_t words)
 | `printf` 卡死 | 半主机模式 / 串口阻塞 | 重定向 `_write`，或改 DMA |
 | 偶发复位 | 看门狗 / 电源跌落 / 未处理异常 | 读复位原因寄存器 |
 | map 里 RAM 够但还是溢出 | 栈没算进去 | 减任务栈或加深调用 |
+
+遇到 RTOS 调度、Linux 崩溃、内存泄漏或网络超时，继续看 [故障排查专题](./troubleshooting)：那里按“现象 → 证据 → 定位 → 修复”整理了九类现场案例。
 
 ## 在电赛里怎么用
 

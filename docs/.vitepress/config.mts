@@ -181,6 +181,7 @@ export default defineConfig({
           text: '开始',
           items: [
             { text: '这套资料是什么', link: '/start/' },
+            { text: '能力自测与起点建议', link: '/start/assessment' },
             { text: '怎么用', link: '/start/how-to-use' },
             { text: '环境准备', link: '/start/setup' },
             { text: '让搜索引擎收录', link: '/start/how-to-be-indexed' },
@@ -263,6 +264,7 @@ export default defineConfig({
             { text: '系统架构与可测试性', link: '/roadmap/architecture' },
             { text: 'CI/CD 与 HIL', link: '/roadmap/ci-testing' },
             { text: '性能分析', link: '/roadmap/profiling' },
+            { text: '故障排查专题', link: '/roadmap/troubleshooting' },
             { text: '实践项目', link: '/roadmap/practice-projects' },
           ],
         },

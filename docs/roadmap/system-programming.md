@@ -5,6 +5,12 @@ type: knowledge
 stage: 3
 level: 3
 tags: [Linux, 系统编程, IPC, epoll, 多线程]
+platform: Linux x86_64 / ARM32 / ARM64
+software: Linux 6.6 LTS、GCC 12+、glibc 2.35+
+refs: Linux man-pages、APUE、The Linux Programming Interface
+verified: 2026-12
+status: 理论说明
+limits: 示例接口跨架构通用，但 epoll、信号与线程调度细节需在目标内核上验证
 ---
 # Linux 系统编程
 
@@ -500,6 +506,19 @@ WantedBy=multi-user.target
 - [ ] 能说清条件变量为什么要用 `while`
 - [ ] 能用 self-pipe 把信号纳入事件循环
 - [ ] 能说出守护进程每一步的目的，以及为什么用 systemd 更省事
+
+## 十、调试与验证工具
+
+Linux 应用层故障先用退出码和系统调用定位，不要一上来加日志：
+
+| 工具 | 典型用途 | 先确认什么 |
+| --- | --- | --- |
+| `gdb` + core dump | 段错误、SIGABRT、线程卡死 | 崩溃调用栈、线程状态和出错地址 |
+| `strace -f -tt -T` | 程序卡住、文件或网络调用异常 | 阻塞在哪个 syscall、耗时多长 |
+| `ss` / `tcpdump` / Wireshark | 连接堆积、超时、半关闭和重传 | 连接状态、抓包时间线与 ACK/RST |
+| ASan / UBSan / Valgrind | 越界、释放后使用、未定义行为 | 精确的文件、行号和访问宽度 |
+
+进程退出码、半关闭、慢客户端和内存泄漏的完整案例，见 [故障排查专题](./troubleshooting)。
 
 ## 关联章节
 

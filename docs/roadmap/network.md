@@ -5,6 +5,12 @@ type: knowledge
 stage: 3
 level: 3
 tags: [socket, MQTT, 网络编程, 物联网]
+platform: Linux ARM / x86 网关或 MCU + 无线模组
+software: Linux 6.6 LTS、BSD socket、MQTT 5.0、常见 TCP 抓包工具
+refs: RFC 9293（TCP）、MQTT 5.0 规范、Beej's Guide to Network Programming
+verified: 2026-12
+status: 理论说明
+limits: 不绑定具体云平台或模组 AT 指令，示例需按器件手册适配
 ---
 # 网络编程与物联网接入
 
@@ -259,6 +265,19 @@ static void check_link(app_t *a, uint32_t now_ms)
 - [ ] 能说清 QoS 0/1/2 各自的代价，并给出选择理由
 - [ ] 能实现断网缓存与按序补传，并说明满了丢谁
 - [ ] 能用应用层心跳发现「网线在但服务器假死」
+
+## 九、调试与验证工具
+
+网络问题的核心是分清“连接状态、阻塞位置、链路上的包”三件事：
+
+| 工具 | 回答什么问题 |
+| --- | --- |
+| `ss -tnp` | 谁在监听、连接处于哪种状态、哪个进程持有 fd |
+| `strace -f -tt -T` | 应用卡在 `connect`、`read` 还是某个锁上 |
+| `tcpdump` | 包是否发出、是否有重传、ACK 和 RST |
+| Wireshark | 结合时间线看握手、半关闭、重连和异常断连 |
+
+超时、`CLOSE-WAIT` 堆积和长跑泄漏的排查过程，见 [故障排查专题](./troubleshooting)。
 
 ## 关联章节
 

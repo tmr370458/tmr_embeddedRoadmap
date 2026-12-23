@@ -4,6 +4,12 @@ description: "协议是嵌入式岗位面试的高频区，也是现场调试最
 type: knowledge
 stage: 2
 tags: [UART, I2C, SPI, CAN]
+platform: 通用 MCU 与嵌入式 Linux
+software: UART / I2C / SPI 外设、逻辑分析仪协议解码
+refs: NXP UM10204（I2C）、各 MCU 参考手册、逻辑分析仪解码文档
+verified: 2026-12
+status: 理论说明
+limits: 时序参数以正文示意为主，具体边沿和时序需查器件数据手册
 ---
 # 通信协议
 

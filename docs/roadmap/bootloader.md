@@ -5,6 +5,12 @@ type: knowledge
 stage: 2
 level: 3
 tags: [Bootloader, OTA, Flash, 固件升级]
+platform: STM32 Cortex-M / ARM 嵌入式设备
+software: arm-none-eabi-gcc 12+、CRC32、A/B 分区方案
+refs: STM32 参考手册、ARMv7-M 架构手册、Flash 器件数据手册
+verified: 2026-12
+status: 理论说明
+limits: 分区地址、擦除粒度和 Flash 驱动需按具体芯片调整
 ---
 # Bootloader 与 OTA
 
@@ -592,6 +598,17 @@ typedef struct {
 - [ ] 能说出 OTA 协议里每个字段解决什么问题
 - [ ] 能解释为什么“第一包就擦除”是危险设计
 - [ ] 完成过一次断电测试，并记录恢复结果
+
+## 调试与验证工具
+
+升级失败通常不能用“再烧一次”来解决，要留下可复验的证据：
+
+- 用 GDB + OpenOCD 或 J-Link 查看中断向量表、栈顶和跳转后的 PC。
+- 用串口日志记录分区状态、CRC 结果、尝试次数和回滚原因，日志要能掉电后保留。
+- 用示波器看升级期间的供电和复位，排除擦写时掉电造成的假故障。
+- 断电测试要覆盖“擦除中、写入中、写完未确认、首次启动未确认”四个节点，并确认每次都能回到可运行版本。
+
+跳转失败、A/B 仍跑旧版和“变砖”的定位思路，见 [故障排查专题](./troubleshooting)。
 
 ## 关联章节
 

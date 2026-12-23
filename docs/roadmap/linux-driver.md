@@ -5,6 +5,12 @@ type: knowledge
 stage: 3
 level: 3
 tags: [Linux, 驱动, 设备树, 内核]
+platform: ARM32 / ARM64 Linux、QEMU virt 或常见开发板
+software: Linux 6.6 LTS、GCC 12+、交叉编译工具链
+refs: Linux 内核文档（driver-api、device-tree）、LDD3（仅作概念参考）
+verified: 2026-12
+status: 理论说明
+limits: 内核 API 随版本变化，LDD3 中的旧接口不可直接照抄
 ---
 # Linux 驱动开发
 
@@ -711,6 +717,18 @@ cat /proc/iomem | grep 40000000
 - [ ] 能用一个真实 oops 演示定位过程
 
 六条里能过四条，说明驱动开发的主干已经打通。
+
+## 九、调试与验证工具
+
+驱动问题往往同时涉及用户态、内核态和硬件，先把层次分开：
+
+- **应用侧**：用 `strace` 看 `open/read/write/ioctl` 的返回值和阻塞点。
+- **内核侧**：用 `dmesg` 看 oops、probe 失败和资源申请结果，用 `printk` 的 `dev_dbg` 配合动态调试。
+- **符号化**：用 `addr2line -e vmlinux <地址>` 把 oops 中的指令地址落到源码行。
+- **硬件侧**：用逻辑分析仪或示波器确认驱动发出的控制器操作是否真的到达外设。
+- **仿真环境**：没有板子时，可在 QEMU 中验证模块加载、设备树匹配和基础读写，但要标注“QEMU 验证”，不等于实机验证。
+
+probe 不进、资源释放不干净或内核 oops 的病例，见 [故障排查专题](./troubleshooting)。
 
 ## 关联章节
 

@@ -4,6 +4,12 @@ description: "这是区分“会用”和“懂”的分水岭。能讲清启动
 type: knowledge
 stage: 2
 tags: [启动流程, 链接脚本, Bootloader]
+platform: STM32 / ARM Cortex-M
+software: arm-none-eabi-gcc 12+、GNU ld、GDB + OpenOCD
+refs: GNU ld 手册、ARMv7-M 架构手册、STM32 参考手册
+verified: 2026-12
+status: 理论说明
+limits: 链接脚本与启动文件以 GCC 工具链为例，Keil/IAR 的段名不同
 ---
 # 底层机制
 

@@ -4,6 +4,12 @@ description: "从“裸机 while(1)”到“多任务”，是嵌入式工程师
 type: knowledge
 stage: 2
 tags: [RTOS, 调度, 同步]
+platform: STM32 Cortex-M / FreeRTOS
+software: FreeRTOS 11.x、arm-none-eabi-gcc 12+
+refs: FreeRTOS 官方文档、《Mastering the FreeRTOS Kernel》
+verified: 2026-12
+status: 理论说明
+limits: 示例以 FreeRTOS 为主，栈大小与优先级需按实际任务测量
 ---
 # RTOS
 
@@ -184,6 +190,17 @@ UBaseType_t remain = uxTaskGetStackHighWaterMark(NULL);
 | 运行一段时间变慢 | 频繁 malloc/free 产生碎片 | 用 heap_1 或静态分配 |
 | 临界区里做长操作 | 关中断太久丢中断 | 临界区只保护最小代码段 |
 | 任务创建失败 | heap 不够 | 加大 `configTOTAL_HEAP_SIZE` 或改静态创建 |
+
+## 调试与验证工具
+
+RTOS 问题很少靠读代码直接看出来，要把“任务的时间线”和“资源占用”测出来：
+
+- 用 GPIO 翻转、RTOS trace 或逻辑分析仪标记任务就绪、阻塞和抢占点。
+- 用 `uxTaskGetStackHighWaterMark()` 测栈余量，用队列长度和丢包计数判断处理是否跟不上。
+- 用 GDB + OpenOCD 或 J-Link 查看当前任务控制块、栈帧和 PendSV 现场；不要只在主循环里打断点。
+- 用示波器检查周期性任务的执行窗口和电源纹波，排除硬件导致的抖动。
+
+任务一直不执行、偶发死机或优先级反转的定位过程，见 [故障排查专题](./troubleshooting) 与 [RTOS 深入](./rtos-deep)。
 
 ## 往下深入
 

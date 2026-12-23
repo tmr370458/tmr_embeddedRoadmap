@@ -4,6 +4,12 @@ description: "面试官区分“学生项目”和“能交付”的关键，往
 type: knowledge
 stage: 3
 tags: [Git, CMake, 单元测试, CI]
+platform: 通用嵌入式主机与目标板
+software: Git 2.40+、CMake 3.20+、GCC 12+、GitHub Actions
+refs: Pro Git、CMake 官方教程、GitHub Actions 文档
+verified: 2026-12
+status: 理论说明
+limits: CI 示例假设 Ubuntu runner，私有 runner 与交叉工具链需自行准备
 ---
 # 工程化能力
 
@@ -291,3 +297,4 @@ jobs:
 - [性能分析](./profiling)：perf、ftrace、内存问题定位
 - [CI/CD 与硬件在环](./ci-testing)：把单测、交叉编译和板卡测试接成流水线
 - [系统架构与可测试性](./architecture)：分层、HAL 与接口替身
+- [故障排查专题](./troubleshooting)：把“能复现、能定位、能验证”写进工程习惯

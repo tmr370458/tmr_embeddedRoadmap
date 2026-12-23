@@ -5,6 +5,12 @@ type: knowledge
 stage: 3
 level: 3
 tags: [性能, perf, ftrace, strace, 内存泄漏]
+platform: Linux ARM32 / ARM64 / x86
+software: Linux 6.6 LTS、perf、ftrace、strace、ASan / Valgrind
+refs: Linux perf wiki、内核 ftrace 文档、Valgrind 与 ASan 文档
+verified: 2026-12
+status: 理论说明
+limits: 嵌入式板卡是否支持 perf/ftrace 取决于内核配置、PMU 和调试符号
 ---
 # 性能分析
 
@@ -372,3 +378,4 @@ perf stat -e cycles,instructions,cache-misses,context-switches \
 - [嵌入式 Linux](./embedded-linux)：内核配置与裁剪
 - [初始化系统与启动优化](./systemd)：启动时间是性能分析的第一个战场
 - [网络与物联网接入](./network)：长跑之后的内存与连接泄漏
+- [故障排查专题](./troubleshooting)：从现象出发的九类真实故障证据链

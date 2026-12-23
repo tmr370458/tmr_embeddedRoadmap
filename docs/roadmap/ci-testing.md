@@ -5,6 +5,12 @@ type: knowledge
 stage: 3
 level: 3
 tags: [CI, 测试, GitHub Actions, HIL, 工程化]
+platform: 通用主机 / 交叉编译目标 / 自托管板卡
+software: CMake 3.20+、CTest、GitHub Actions、QEMU、GDB / OpenOCD
+refs: GitHub Actions 文档、CMake/CTest 文档、QEMU 文档
+verified: 2026-12
+status: 理论说明
+limits: HIL runner 需要自备硬件与供电控制，示例不是开箱即用的生产流水线
 ---
 # CI/CD 与硬件在环测试
 

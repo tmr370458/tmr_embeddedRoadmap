@@ -5,6 +5,12 @@ type: knowledge
 stage: 2
 level: 3
 tags: [CAN, 总线, 通信, 汽车电子]
+platform: STM32 bxCAN / Linux SocketCAN
+software: 经典 CAN 2.0B 与 CAN FD、逻辑分析仪或 CAN 分析仪
+refs: ISO 11898-1、STM32 bxCAN 参考手册、Linux SocketCAN 文档
+verified: 2026-12
+status: 理论说明
+limits: 位定时与采样点需按外设时钟和总线长度重新计算
 ---
 # CAN 总线
 
@@ -286,6 +292,17 @@ if (can_state == CAN_BUS_OFF) {
 - [ ] 能设计一个总线关闭后的降级策略
 - [ ] 能用万用表和示波器完成一次单节点自检
 - [ ] 能说清 CAN FD 相比经典 CAN 改了什么，代价是什么
+
+## 十、调试与验证工具
+
+排查 CAN 时先确认物理层，再确认位定时，最后才怀疑协议逻辑：
+
+- 用万用表确认 CAN_H/CAN_L 对地电压和终端电阻，断线或终端缺失先排除。
+- 用示波器看差分波形、反射和共模噪声，判断是否需要隔离或改布线。
+- 用 CAN 分析仪或逻辑分析仪记录仲裁、ACK、错误帧和总线关闭事件，注意区分“没发出去”和“发出未应答”。
+- 软件侧记录错误计数器与节点状态变化，确认恢复流程真的执行，而不是只清标志。
+
+总线关闭后不恢复或偶发错误的案例，见 [故障排查专题](./troubleshooting)。
 
 ## 关联章节
 
