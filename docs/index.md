@@ -15,6 +15,9 @@ hero:
     - theme: alt
       text: 资源库
       link: /resources/
+    - theme: alt
+      text: AI Infra
+      link: /ai-infra/
 
 features:
   - title: 双专题，同一套底座
@@ -99,6 +102,31 @@ features:
     <span class="entry-num">07</span>
     <span class="entry-title">训练题库</span>
     <span class="entry-desc">定速 / 定点 / 定角 / 定轨迹</span>
+  </a>
+</div>
+
+## AI Infra · GPU 与推理系统
+
+<div class="entry-grid">
+  <a class="entry-card" href="ai-infra/gpu">
+    <span class="entry-num">GPU</span>
+    <span class="entry-title">GPU 架构与 CUDA</span>
+    <span class="entry-desc">SM、warp、显存层级、kernel 与 Nsight 工具</span>
+  </a>
+  <a class="entry-card" href="ai-infra/operators">
+    <span class="entry-num">OP</span>
+    <span class="entry-title">算子开发与优化</span>
+    <span class="entry-desc">GEMM、卷积、Softmax、Attention 与融合</span>
+  </a>
+  <a class="entry-card" href="ai-infra/training">
+    <span class="entry-num">DIST</span>
+    <span class="entry-title">分布式训练与通信</span>
+    <span class="entry-desc">DP / TP / PP / FSDP、NCCL 与显存账本</span>
+  </a>
+  <a class="entry-card" href="ai-infra/inference">
+    <span class="entry-num">SERVE</span>
+    <span class="entry-title">推理引擎与服务</span>
+    <span class="entry-desc">KV Cache、批处理、量化、延迟与吞吐</span>
   </a>
 </div>
 

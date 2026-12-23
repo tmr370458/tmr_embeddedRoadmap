@@ -379,3 +379,4 @@ perf stat -e cycles,instructions,cache-misses,context-switches \
 - [初始化系统与启动优化](./systemd)：启动时间是性能分析的第一个战场
 - [网络与物联网接入](./network)：长跑之后的内存与连接泄漏
 - [故障排查专题](./troubleshooting)：从现象出发的九类真实故障证据链
+- [调试工具速查与学习资料](./toolbox)：perf、ftrace、strace、抓包与 GPU 工具命令

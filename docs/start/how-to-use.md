@@ -23,6 +23,10 @@ tags: [资源, 索引]
 
 遇到具体故障（HardFault、I2C 死锁、驱动 probe 不进），从 [调试与排错](../roadmap/debug) 或 [资源库](../resources/) 反查，再回跳到对应章节补原理。
 
+**跨到 GPU 与 AI 系统（推荐给已有系统基础的人）**
+
+完成 C、Linux、并发和性能分析后，从 [AI Infra 总览](../ai-infra/) 进入：先补 [GPU 架构与 CUDA](../ai-infra/gpu)，再做 [算子开发与优化](../ai-infra/operators)，最后进入分布式训练与推理服务。调试工具的学习资料和命令统一放在 [调试工具速查](../roadmap/toolbox)。
+
 ## 每个章节的结构
 
 统一四段式，方便你快速判断要不要读：

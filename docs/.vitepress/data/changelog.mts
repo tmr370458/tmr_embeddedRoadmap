@@ -10,6 +10,20 @@ export interface ChangelogItem {
 export const changelog: ChangelogItem[] = [
   {
     date: '2026-12-07',
+    title: '新增 AI Infra 章节：GPU、算子、训练与推理',
+    desc: '新增 AI Infra 总览、GPU 架构与 CUDA、算子开发与优化、分布式训练与通信、推理引擎与服务五页，覆盖线程模型、显存层级、GEMM、Softmax、Attention、NCCL、KV Cache、量化与服务指标。',
+    url: '/ai-infra/',
+    tag: 'AI Infra',
+  },
+  {
+    date: '2026-12-07',
+    title: '新增调试工具速查：学习资料与常用命令',
+    desc: '集中整理 GDB、OpenOCD、J-Link、逻辑分析仪、示波器、perf、ftrace、strace、tcpdump/Wireshark、ASan/Valgrind 以及 nsys、ncu、compute-sanitizer、cuda-gdb 的官方资料、常用命令和练习标准。',
+    url: '/roadmap/toolbox',
+    tag: '调试',
+  },
+  {
+    date: '2026-12-07',
     title: '阶段 3 补三页：工具链、系统编程、性能分析',
     desc: '新增交叉编译与工具链（三元组、sysroot、Buildroot/Yocto）、Linux 系统编程（进程线程、IPC、epoll、信号、守护进程）、性能分析（ftrace、perf、strace、内存问题），阶段 3 从 3 页扩到 6 页并重排为五个主题。',
     url: '/roadmap/toolchain',

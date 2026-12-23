@@ -248,6 +248,7 @@ cat /proc/device-tree/.../compatible
 
 ## 关联章节
 
+- [调试工具速查与学习资料](./toolbox)：本文所用工具的官方资料、常用命令与练习标准
 - [调试与排错](./debug)：MCU 侧 HardFault、GDB、map 文件与栈溢出的基础方法
 - [性能分析](./profiling)：perf、ftrace、strace 与内存问题的完整测量流程
 - [Linux 系统编程](./system-programming)：进程、文件描述符、epoll 与信号
@@ -255,3 +256,5 @@ cat /proc/device-tree/.../compatible
 - [Linux 驱动开发](./linux-driver)：字符设备、设备树匹配与错误路径
 - [RTOS 深入](./rtos-deep)：任务栈、优先级反转与同步机制
 - [实践项目与验收](./practice-projects)：把故障注入写进项目测试计划
+- [GPU 架构与 CUDA](../ai-infra/gpu)：GPU kernel 正确性与性能定位
+- [算子开发与优化](../ai-infra/operators)：算子验证、数值稳定性与性能分析

@@ -215,12 +215,17 @@ CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 O
 | 架构 | [系统架构与可测试性](./architecture) | 分层、HAL、接口替身、状态机 |
 | 流水线 | [CI/CD 与 HIL](./ci-testing) | 自动构建、QEMU、硬件在环 |
 | 收尾 | [性能分析](./profiling) | perf、ftrace、strace、内存问题 |
+| 工具 | [调试工具速查](./toolbox) | GDB、OpenOCD、J-Link、逻辑分析仪、示波器与 GPU 工具命令 |
 | 排障 | [故障排查专题](./troubleshooting) | 工具矩阵与八类真实故障证据链 |
 | 实战 | [实践项目](./practice-projects) | 统一项目模板与三套验收 |
 
 ## 电赛
 
 不放在主线里，因为它考察的是**短时间内的方案设计与实现能力**，和系统学习的节奏不同。但共用阶段 1、2 的知识。入口在 [电赛专题](../contest/)。
+
+## AI Infra 扩展线
+
+如果已经完成 C 语言、Linux、并发和性能分析，可以继续进入 [AI Infra 章节](../ai-infra/)：从 [GPU 架构与 CUDA](../ai-infra/gpu) 开始，再到 [算子开发与优化](../ai-infra/operators)、[分布式训练与通信](../ai-infra/training) 和 [推理引擎与服务](../ai-infra/inference)。这条线和嵌入式共用底层能力，但问题规模转向大规模并行计算、显存和在线服务。
 
 ## 学完怎么自查
 
