@@ -256,5 +256,5 @@ cat /proc/device-tree/.../compatible
 - [Linux 驱动开发](./linux-driver)：字符设备、设备树匹配与错误路径
 - [RTOS 深入](./rtos-deep)：任务栈、优先级反转与同步机制
 - [实践项目与验收](./practice-projects)：把故障注入写进项目测试计划
-- [GPU 架构与 CUDA](../ai-infra/gpu)：GPU kernel 正确性与性能定位
-- [算子开发与优化](../ai-infra/operators)：算子验证、数值稳定性与性能分析
+- [GPU 架构与 CUDA](https://tmr370458.github.io/ai-infra-knowledge-base/ai-infra/gpu)：GPU kernel 正确性与性能定位
+- [算子开发与优化](https://tmr370458.github.io/ai-infra-knowledge-base/ai-infra/operators)：算子验证、数值稳定性与性能分析

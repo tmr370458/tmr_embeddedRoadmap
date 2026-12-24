@@ -32,7 +32,6 @@ tags: [资源, 索引]
 | 会点外设，想补 RTOS 和底层 | [阶段 2 · RTOS](../roadmap/rtos) |
 | 想补工程化与 Linux 驱动 | [阶段 3 · 工程与 Linux](../roadmap/engineering) |
 | 要打电赛 | [电赛专题](../contest/) |
-| 已有 C/Linux 基础，想学 GPU、算子与推理系统 | [AI Infra 章节](../ai-infra/) |
 
 ## 使用原则
 

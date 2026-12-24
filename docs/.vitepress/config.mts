@@ -170,7 +170,6 @@ export default defineConfig({
     nav: [
       { text: '开始', link: '/start/' },
       { text: '路线图', link: '/roadmap/' },
-      { text: 'AI Infra', link: '/ai-infra/' },
       { text: '课程', link: '/courses/' },
       { text: '资源库', link: '/resources/' },
       { text: '电赛', link: '/contest/' },
@@ -268,26 +267,6 @@ export default defineConfig({
             { text: '调试工具速查', link: '/roadmap/toolbox' },
             { text: '故障排查专题', link: '/roadmap/troubleshooting' },
             { text: '实践项目', link: '/roadmap/practice-projects' },
-          ],
-        },
-      ],
-      '/ai-infra/': [
-        {
-          text: 'AI Infra',
-          items: [{ text: '总览', link: '/ai-infra/' }],
-        },
-        {
-          text: 'GPU 与算子',
-          items: [
-            { text: 'GPU 架构与 CUDA', link: '/ai-infra/gpu' },
-            { text: '算子开发与优化', link: '/ai-infra/operators' },
-          ],
-        },
-        {
-          text: '训练与推理系统',
-          items: [
-            { text: '分布式训练与通信', link: '/ai-infra/training' },
-            { text: '推理引擎与服务', link: '/ai-infra/inference' },
           ],
         },
       ],

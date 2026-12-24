@@ -369,7 +369,7 @@ gdb ./app core
 
 ## 十二、GPU 与 AI Infra 调试工具
 
-这一组先知道用途，具体优化方法在 [GPU 架构与 CUDA](../ai-infra/gpu) 和 [算子开发与优化](../ai-infra/operators) 中展开。
+这一组先知道用途，具体优化方法在独立知识库的 [GPU 架构与 CUDA](https://tmr370458.github.io/ai-infra-knowledge-base/ai-infra/gpu) 和 [算子开发与优化](https://tmr370458.github.io/ai-infra-knowledge-base/ai-infra/operators) 中展开。
 
 | 工具 | 用途 | 常用命令 |
 | --- | --- | --- |
@@ -397,5 +397,5 @@ GPU 调试最容易被忽略的是“同步”：`cudaMemcpy` 默认同步拷贝
 - [调试与排错](./debug)：MCU 故障处理与 HardFault
 - [性能分析](./profiling)：Linux 性能与内存问题
 - [故障排查专题](./troubleshooting)：按现象选择工具
-- [GPU 架构与 CUDA](../ai-infra/gpu)：GPU 工具的实际场景
-- [AI Infra 总览](../ai-infra/)：GPU、算子和推理系统路线
+- [GPU 架构与 CUDA](https://tmr370458.github.io/ai-infra-knowledge-base/ai-infra/gpu)：GPU 工具的实际场景
+- [AI Infra 总览](https://tmr370458.github.io/ai-infra-knowledge-base/ai-infra/)：GPU、算子和推理系统路线

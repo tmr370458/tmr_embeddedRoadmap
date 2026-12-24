@@ -225,7 +225,7 @@ CAN 和 Bootloader 各自单独成页：[CAN 总线](./can) · [Bootloader 与 O
 
 ## AI Infra 扩展线
 
-如果已经完成 C 语言、Linux、并发和性能分析，可以继续进入 [AI Infra 章节](../ai-infra/)：从 [GPU 架构与 CUDA](../ai-infra/gpu) 开始，再到 [算子开发与优化](../ai-infra/operators)、[分布式训练与通信](../ai-infra/training) 和 [推理引擎与服务](../ai-infra/inference)。这条线和嵌入式共用底层能力，但问题规模转向大规模并行计算、显存和在线服务。
+如果已经完成 C 语言、Linux、并发和性能分析，可以继续学习独立的 [AI Infra 知识库](https://tmr370458.github.io/ai-infra-knowledge-base/)。
 
 ## 学完怎么自查
 

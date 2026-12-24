@@ -1,6 +1,6 @@
 ---
 title: 全站页面索引
-description: "按入门、主线、AI Infra、资源库、电赛五个分区列出全部页面，一页看清站点结构与每页主题。"
+description: "按入门、主线、资源库、电赛四个分区列出全部页面，一页看清站点结构与每页主题。"
 type: index
 tags: [索引, 导航]
 ---
@@ -18,7 +18,6 @@ import { computed, ref } from 'vue'
 const SECTION_LABELS = {
   start: '入门与索引',
   roadmap: '主线路线图',
-  'ai-infra': 'AI Infra',
   resources: '资源库',
   contest: '电赛控制类专题',
 }
@@ -26,7 +25,7 @@ const SECTION_LABELS = {
 const keyword = ref('')
 
 const sections = computed(() => {
-  const order = ['start', 'roadmap', 'ai-infra', 'resources', 'contest']
+  const order = ['start', 'roadmap', 'resources', 'contest']
   const map = new Map()
   for (const p of data) {
     if (!map.has(p.section)) map.set(p.section, [])
