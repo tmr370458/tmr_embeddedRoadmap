@@ -2,145 +2,203 @@
 layout: home
 
 hero:
-  name: AI Infra 知识库
-  text: 从数量级估算到系统设计
-  tagline: 把《深入理解 AI Infra：量化分析与系统设计》的 12 章正文、图示、公式与练习，组织成可搜索、可跳读的在线知识库。
-  image:
-    src: /hero-infra.svg
-    alt: AI Infra 加速器、显存与互联示意
+  name: 嵌入式全栈路线图
+  text: 从一块开发板，到能独立设计系统
+  tagline: 两条主线并行：嵌入式主线走通原理，电赛控制类走通动手，共用一套底座
   actions:
     - theme: brand
-      text: 进入知识库
-      link: /ai-infra/book/
+      text: 学主线
+      link: /roadmap/
     - theme: alt
-      text: 先读前言
-      link: /ai-infra/book/preface/
+      text: 打电赛
+      link: /contest/
     - theme: alt
-      text: 查关键数字
-      link: /ai-infra/book/ch01/s02
+      text: 资源库
+      link: /resources/
+    - theme: alt
+      text: AI Infra
+      link: /ai-infra/
 
 features:
-  - title: 从约束推导设计
-    details: 不背零散结论，沿着容量、算力、带宽与依赖关系，把“为什么快、为什么放不下”推导到硬件极限。
-  - title: 12 章完整骨架
-    details: 模型与负载 → 芯片与系统 → 推理与训练系统，原书 100 节逐节整理，保留跨章引用和阅读顺序。
-  - title: 原书图示与公式
-    details: 图示、表格和显示公式从原书高清提取，正文重新排版；练习与“谬误与陷阱”按章节保留。
-  - title: 为查阅而设计
-    details: 本地全文搜索、悬浮章节目录、深色模式和三套角色阅读路径，适合从具体问题反向进入。
+  - title: 双专题，同一套底座
+    details: 主线讲原理，电赛讲落地。C 语言、电路、外设、调试这些底座只写一遍，两条线各自引用，不用学两套。
+  - title: 主线直达底层
+    details: 从点灯到启动流程、Bootloader、RTOS 调度和 Linux 驱动，每一步都讲到寄存器与内核，不停在“会用库”这一层。
+  - title: 电赛只做控制类
+    details: 2001–2025 历年真题、可用的开源案例拆解、15 个模块代码和必会清单，按“让机器按预期运动”组织。
+  - title: 一条路径，不是一堆链接
+    details: 每个阶段都有前置依赖、验收标准和人力预算，避免“收藏了几百个链接，一个都没看完”。
 ---
 
-## 三部分知识骨架
+## 学习主线 · 从地基到系统
 
-<div class="entry-grid book-part-grid">
-  <a class="entry-card" href="ai-infra/book/ch01/">
-    <span class="entry-num">PART 01 · CH 01–03</span>
-    <span class="entry-title">模型与负载</span>
-    <span class="entry-desc">先建立纸笔估算方法：参数量、KV 状态、计算量、请求到达、Agent 往返和训练预算分别怎样变成资源需求。</span>
+<div class="entry-grid">
+  <a class="entry-card" href="roadmap/c-language">
+    <span class="entry-num">01</span>
+    <span class="entry-title">C 语言</span>
+    <span class="entry-desc">指针、内存布局、位运算，地基中的地基</span>
   </a>
-  <a class="entry-card" href="ai-infra/book/ch04/">
-    <span class="entry-num">PART 02 · CH 04–07</span>
-    <span class="entry-title">芯片与系统</span>
-    <span class="entry-desc">从计算单元、存储层次、数据搬移到超节点与数据中心网络，追踪数据究竟在哪里、搬了多少次、谁必须等。</span>
+  <a class="entry-card" href="roadmap/c-detail">
+    <span class="entry-num">02</span>
+    <span class="entry-title">C 语言细节</span>
+    <span class="entry-desc">50 个坑：对齐、UB、编译链接、手撕实现</span>
   </a>
-  <a class="entry-card" href="ai-infra/book/ch08/">
-    <span class="entry-num">PART 03 · CH 08–12</span>
-    <span class="entry-title">推理与训练系统</span>
-    <span class="entry-desc">把芯片能力组织成服务：批处理与 KV 缓存、分布式推理、训练恢复、资源调度以及端边云部署。</span>
+  <a class="entry-card" href="roadmap/stm32">
+    <span class="entry-num">03</span>
+    <span class="entry-title">STM32 外设</span>
+    <span class="entry-desc">GPIO / 中断 / DMA / 定时器 / ADC，逐层建立</span>
+  </a>
+  <a class="entry-card" href="roadmap/rtos">
+    <span class="entry-num">04</span>
+    <span class="entry-title">RTOS</span>
+    <span class="entry-desc">任务、调度、同步，从裸机到多任务</span>
+  </a>
+  <a class="entry-card" href="roadmap/rtos-deep">
+    <span class="entry-num">05</span>
+    <span class="entry-title">RTOS 深入</span>
+    <span class="entry-desc">O(1) 调度、上下文切换、优先级继承</span>
+  </a>
+  <a class="entry-card" href="roadmap/linux-driver">
+    <span class="entry-num">06</span>
+    <span class="entry-title">Linux 驱动</span>
+    <span class="entry-desc">字符设备、设备树、platform、中断并发</span>
   </a>
 </div>
+
+## 电赛控制类 · 七个栏目
+
+<div class="entry-grid">
+  <a class="entry-card" href="contest/control/">
+    <span class="entry-num">01</span>
+    <span class="entry-title">知识地图</span>
+    <span class="entry-desc">感知 / 决策 / 执行 / 调试</span>
+  </a>
+  <a class="entry-card" href="contest/problems">
+    <span class="entry-num">02</span>
+    <span class="entry-title">真题库</span>
+    <span class="entry-desc">2001–2025 控制类题目，重点年份逐题精讲</span>
+  </a>
+  <a class="entry-card" href="contest/cases/">
+    <span class="entry-num">03</span>
+    <span class="entry-title">案例库</span>
+    <span class="entry-desc">方案、代码、机械、标定、踩坑</span>
+  </a>
+  <a class="entry-card" href="contest/modules-code/">
+    <span class="entry-num">04</span>
+    <span class="entry-title">代码模块库</span>
+    <span class="entry-desc">15 个代码模块 + 排错与调参方法</span>
+  </a>
+  <a class="entry-card" href="contest/prepare">
+    <span class="entry-num">05</span>
+    <span class="entry-title">学习路径</span>
+    <span class="entry-desc">六阶段 + 量化验收标准</span>
+  </a>
+  <a class="entry-card" href="contest/selection">
+    <span class="entry-num">06</span>
+    <span class="entry-title">器件与工具</span>
+    <span class="entry-desc">选型对比 + 囤货清单</span>
+  </a>
+  <a class="entry-card" href="contest/drills/">
+    <span class="entry-num">07</span>
+    <span class="entry-title">训练题库</span>
+    <span class="entry-desc">定速 / 定点 / 定角 / 定轨迹</span>
+  </a>
+</div>
+
+## AI Infra · GPU 与推理系统
+
+<div class="entry-grid">
+  <a class="entry-card" href="ai-infra/gpu">
+    <span class="entry-num">GPU</span>
+    <span class="entry-title">GPU 架构与 CUDA</span>
+    <span class="entry-desc">SM、warp、显存层级、kernel 与 Nsight 工具</span>
+  </a>
+  <a class="entry-card" href="ai-infra/operators">
+    <span class="entry-num">OP</span>
+    <span class="entry-title">算子开发与优化</span>
+    <span class="entry-desc">GEMM、卷积、Softmax、Attention 与融合</span>
+  </a>
+  <a class="entry-card" href="ai-infra/training">
+    <span class="entry-num">DIST</span>
+    <span class="entry-title">分布式训练与通信</span>
+    <span class="entry-desc">DP / TP / PP / FSDP、NCCL 与显存账本</span>
+  </a>
+  <a class="entry-card" href="ai-infra/inference">
+    <span class="entry-num">SERVE</span>
+    <span class="entry-title">推理引擎与服务</span>
+    <span class="entry-desc">KV Cache、批处理、量化、延迟与吞吐</span>
+  </a>
+</div>
+
+## 资源与索引
+
+<div class="entry-grid">
+  <a class="entry-card" href="resources/">
+    <span class="entry-num">LIB</span>
+    <span class="entry-title">资源库</span>
+    <span class="entry-desc">教程、手册、视频与工具，按语言 / 类型 / 阶段 / 难度筛选</span>
+  </a>
+  <a class="entry-card" href="contest/tags">
+    <span class="entry-num">TAG</span>
+    <span class="entry-title">标签索引</span>
+    <span class="entry-desc">按主题横向检索全站页面</span>
+  </a>
+  <a class="entry-card" href="contest/glossary">
+    <span class="entry-num">TERM</span>
+    <span class="entry-title">术语表</span>
+    <span class="entry-desc">控制类常见名词与缩写的准确定义</span>
+  </a>
+  <a class="entry-card" href="sitemap">
+    <span class="entry-num">ALL</span>
+    <span class="entry-title">全站页面索引</span>
+    <span class="entry-desc">按分区列出全部页面，附摘要与关键词过滤</span>
+  </a>
+  <a class="entry-card" href="courses/">
+    <span class="entry-num">COURSE</span>
+    <span class="entry-title">课程</span>
+    <span class="entry-desc">8 门课、78 讲，从 STM32 到 Linux 的完整教学计划</span>
+  </a>
+</div>
+
+## 最近更新
 
 <script setup>
-import { withBase } from 'vitepress'
-import { aiInfraBook } from './.vitepress/data/ai-infra-book.mts'
+import { changelog } from './.vitepress/data/changelog.mts'
 
-const partNames = {
-  1: '第一部分 · 模型与负载',
-  2: '第一部分 · 模型与负载',
-  3: '第一部分 · 模型与负载',
-  4: '第二部分 · 芯片与系统',
-  5: '第二部分 · 芯片与系统',
-  6: '第二部分 · 芯片与系统',
-  7: '第二部分 · 芯片与系统',
-  8: '第三部分 · 推理与训练系统',
-  9: '第三部分 · 推理与训练系统',
-  10: '第三部分 · 推理与训练系统',
-  11: '第三部分 · 推理与训练系统',
-  12: '第三部分 · 推理与训练系统',
-}
-const chapters = aiInfraBook.chapters
-const sectionCount = chapters.reduce((total, chapter) => total + chapter.sections.length, 0)
+const latest = changelog.slice(0, 6)
 </script>
 
-## 12 章知识地图
-
-<div class="book-home-intro">
-  <span>原书 {{ chapters.length }} 章</span>
-  <span>{{ sectionCount }} 个章节页面</span>
-  <span>{{ aiInfraBook.author }} 著 · v1.0</span>
-</div>
-
-<div class="book-chapter-grid">
-  <a v-for="chapter in chapters" :key="chapter.number" class="book-chapter-card" :href="withBase(chapter.link)">
-    <span class="book-chapter-part">{{ partNames[chapter.number] }}</span>
-    <span class="book-chapter-number">{{ String(chapter.number).padStart(2, '0') }}</span>
-    <span class="book-chapter-title">{{ chapter.title }}</span>
-    <span class="book-chapter-count">{{ chapter.sections.length }} 节 →</span>
+<div class="update-list">
+  <a v-for="item in latest" :key="item.date + item.title" class="update-item" :href="item.url">
+    <span class="update-date">{{ item.date }}</span>
+    <span class="update-body">
+      <span class="update-title">{{ item.title }}</span>
+      <span class="update-desc">{{ item.desc }}</span>
+    </span>
+    <span v-if="item.tag" class="update-tag">{{ item.tag }}</span>
   </a>
 </div>
 
-## 按角色开始阅读
+## 这套资料解决什么问题
 
-<div class="entry-grid reading-path-grid" id="reading-paths">
-  <a class="entry-card" href="ai-infra/book/ch01/s02">
-    <span class="entry-num">PATH A</span>
-    <span class="entry-title">先建立数量级直觉</span>
-    <span class="entry-desc">关键数字 → 单次执行估算 → 模型资源账本 → 负载与排队。适合刚进入 AI Infra 的开发者。</span>
-  </a>
-  <a class="entry-card" href="ai-infra/book/ch08/">
-    <span class="entry-num">PATH B</span>
-    <span class="entry-title">求解在线推理服务</span>
-    <span class="entry-desc">批处理与调度 → KV 缓存 → 压缩与推测解码 → Prefill–Decode 分离 → KV 路由与扩缩容。</span>
-  </a>
-  <a class="entry-card" href="ai-infra/book/ch04/">
-    <span class="entry-num">PATH C</span>
-    <span class="entry-title">追踪芯片与互联瓶颈</span>
-    <span class="entry-desc">计算单元与存储 → 算子运行时 → 六种并行 → 集合通信 → 超节点 → 数据中心网络与拥塞。</span>
-  </a>
-  <a class="entry-card" href="ai-infra/book/ch10/">
-    <span class="entry-num">PATH D</span>
-    <span class="entry-title">设计训练与任务系统</span>
-    <span class="entry-desc">训练状态与重计算 → 流水调度 → checkpoint 与故障恢复 → RL → 资源池、运行环境与端边云。</span>
-  </a>
-</div>
+网上嵌入式资料不缺，缺的是**顺序**和**停止条件**。常见困境：
 
-## 怎么用这套知识库
+- 教程看了一堆，每个都停在点灯和串口，不知道下一步是什么
+- 学完 STM32 不知道离岗位还差多远
+- 想做电赛，但不知道要准备哪些模块、什么时间点开始
+- 英文资料质量高，但不知道哪些值得啃
 
-<div class="book-usage-grid">
-  <div class="book-usage-item">
-    <span class="book-usage-key">搜索</span>
-    <p>按 <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> 搜索术语、图题或章节标题。遇到 KV、MFU、Prefill、checkpoint 等概念时，从搜索框直接跳进上下文。</p>
-  </div>
-  <div class="book-usage-item">
-    <span class="book-usage-key">估算</span>
-    <p>先看数字，再下结论。每章保留原书算例与练习；读公式前，先写下数据量、处理能力和必须等待的步骤。</p>
-  </div>
-  <div class="book-usage-item">
-    <span class="book-usage-key">追踪</span>
-    <p>同一个模型会跨章出现。页面的章节目录与前后页导航保留了“模型—芯片—网络—服务”的阅读顺序。</p>
-  </div>
-  <div class="book-usage-item">
-    <span class="book-usage-key">核对</span>
-    <p>本书采用作者设定的固定条件、公式和模型配置。实际做方案时，替换成自己的硬件、上下文长度和到达率再计算。</p>
-  </div>
-</div>
+这里按“能走通”来组织：
 
-## 原书与配套资料
+| 阶段 | 目标 | 验收标准 |
+| --- | --- | --- |
+| 0 地基 | 会写能编译的 C，看得懂原理图 | 手写一个不用库的延时和 GPIO 操作 |
+| 1 单片机 | 掌握一颗 MCU 的外设体系 | 独立做出带中断、DMA、定时器的完整项目 |
+| 2 系统 | 理解协议、调度和底层机制 | 能读启动文件，能移植一个 RTOS |
+| 3 岗位 | 具备工程化与调试能力 | 能独立定位一个偶发死机问题 |
 
-::: info 来源说明
-本知识库基于李博杰《深入理解 AI Infra：量化分析与系统设计》v1.0（2026-10-01）整理，正文、图示、公式、表格与练习的著作权归原作者所有，仅用于学习、检索与阅读。原书前言提供的配套仓库为 [bojieli/ai-infra-book](https://github.com/bojieli/ai-infra-book)，包含实验、量化计算、论文资料与硬件参数表。
-:::
+## 从哪里开始
 
-::: tip 旧版内容
-仓库中原有的嵌入式学习路线、竞赛专题与 AI Infra 补充讲义仍然保留，可从顶部 [嵌入式旧站](roadmap/) 或 [补充讲义](ai-infra/) 进入；它们不属于本知识库正文。
-:::
+1. 读 [怎么用](./start/how-to-use)，搞清这套资料的边界
+2. 按 [环境准备](./start/setup) 把工具链装好，别在配置上卡三天
+3. 进 [路线图](./roadmap/)，从你当前所在的阶段切入，不用从第一页读起

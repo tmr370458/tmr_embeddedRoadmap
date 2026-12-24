@@ -3,6 +3,3 @@ docs/.vitepress/dist/
 docs/.vitepress/cache/
 *.log
 .dev.err
-tmp/
-__pycache__/
-*.pyc

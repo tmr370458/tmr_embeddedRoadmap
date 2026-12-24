@@ -1,7 +1,6 @@
 import { defineConfig } from 'vitepress'
 import fs from 'node:fs'
 import path from 'node:path'
-import { aiInfraBook, aiInfraBookSidebar } from './data/ai-infra-book.mts'
 
 const rawBase = process.env.DOCS_BASE || '/'
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
@@ -16,9 +15,8 @@ const ogImage = siteUrl ? new URL(ogImagePath, siteUrl).toString() : ogImagePath
 
 // 每页用 frontmatter.description 覆盖站点级描述；缺省时退回站点介绍。
 // 同时把 og:url / canonical 指到当前页，避免分享出去全是首页信息。
-const SITE_NAME = 'AI Infra 知识库'
-const SITE_DESC =
-  '《深入理解 AI Infra：量化分析与系统设计》的在线知识库，覆盖模型负载、芯片系统、推理优化、分布式训练与端边云协同'
+const SITE_NAME = '嵌入式全栈路线图'
+const SITE_DESC = '从 51 单片机到嵌入式岗位要求，含电子设计竞赛专题的整合式学习路径'
 
 const siteBase = siteUrl ? (siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`) : ''
 
@@ -105,9 +103,8 @@ const mermaidFence = (md) => {
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'AI Infra 知识库',
-  description:
-    '《深入理解 AI Infra：量化分析与系统设计》的在线知识库，覆盖模型负载、芯片系统、推理优化、分布式训练与端边云协同',
+  title: '嵌入式全栈路线图',
+  description: '从 51 单片机到嵌入式岗位要求，含电子设计竞赛专题的整合式学习路径',
   // GitHub Pages 项目站点部署时由工作流传入 /repo/，本地与用户站点保持 /
   base,
   transformHead,
@@ -116,7 +113,7 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
     ['link', { rel: 'apple-touch-icon', href: `${base}logo.svg` }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'AI Infra 知识库' }],
+    ['meta', { property: 'og:site_name', content: '嵌入式全栈路线图' }],
     ['meta', { property: 'og:image', content: ogImage }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:image', content: ogImage }],
@@ -171,13 +168,15 @@ export default defineConfig({
     logo: '/logo.svg',
     outline: { level: [2, 3], label: '本页目录' },
     nav: [
-      { text: '知识库', link: '/ai-infra/book/' },
-      { text: '阅读路径', link: '/ai-infra/book/#reading-paths' },
-      { text: '关键数字', link: '/ai-infra/book/ch01/s02' },
-      { text: '嵌入式旧站', link: '/roadmap/' },
+      { text: '开始', link: '/start/' },
+      { text: '路线图', link: '/roadmap/' },
+      { text: 'AI Infra', link: '/ai-infra/' },
+      { text: '课程', link: '/courses/' },
+      { text: '资源库', link: '/resources/' },
+      { text: '电赛', link: '/contest/' },
+      { text: '全站索引', link: '/sitemap' },
     ],
     sidebar: {
-      '/ai-infra/book/': aiInfraBookSidebar,
       '/start/': [
         {
           text: '开始',
@@ -274,18 +273,19 @@ export default defineConfig({
       ],
       '/ai-infra/': [
         {
-          text: 'AI Infra 知识库',
+          text: 'AI Infra',
+          items: [{ text: '总览', link: '/ai-infra/' }],
+        },
+        {
+          text: 'GPU 与算子',
           items: [
-            { text: '学习路径与章节目录', link: '/ai-infra/book/' },
-            { text: '前言：这本书怎么读', link: '/ai-infra/book/preface/' },
+            { text: 'GPU 架构与 CUDA', link: '/ai-infra/gpu' },
+            { text: '算子开发与优化', link: '/ai-infra/operators' },
           ],
         },
         {
-          text: '实战补充讲义',
+          text: '训练与推理系统',
           items: [
-            { text: '补充讲义总览', link: '/ai-infra/' },
-            { text: 'GPU 架构与 CUDA', link: '/ai-infra/gpu' },
-            { text: '算子开发与优化', link: '/ai-infra/operators' },
             { text: '分布式训练与通信', link: '/ai-infra/training' },
             { text: '推理引擎与服务', link: '/ai-infra/inference' },
           ],
@@ -407,8 +407,8 @@ export default defineConfig({
     },
     socialLinks: [],
     footer: {
-      message: `基于${aiInfraBook.author}《${aiInfraBook.title}》v1.0 结构化整理；原书版权归作者所有`,
-      copyright: '知识库仅用于学习、检索与阅读',
+      message: '内容整合自公开网络资源，版权归各原作者所有',
+      copyright: '仅作学习索引与路径编排使用',
     },
     search: {
       provider: 'local',
