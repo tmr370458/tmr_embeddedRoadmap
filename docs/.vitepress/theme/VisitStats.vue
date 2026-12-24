@@ -10,8 +10,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
 
 // 免注册计数器，计数存在远端 KV，跨设备一致。
-// 换命名空间即可清零：把 tmr-embedded-roadmap 改成新名字。
-const NS = 'tmr-embedded-roadmap'
+const NS = 'ai-infra-knowledge-base'
 const ENDPOINT = 'https://abacus.jasoncameron.dev'
 
 const route = useRoute()

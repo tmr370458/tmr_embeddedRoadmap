@@ -1,117 +1,116 @@
-# 嵌入式全栈路线图
+# AI Infra 知识库
 
-一个**索引 + 编排**型的嵌入式学习文档站。不转载他人教程，只回答三件事：学什么、按什么顺序、学到什么程度算够。
+把李博杰《深入理解 AI Infra：量化分析与系统设计》v1.0 的 12 章、100 节内容，整理成可搜索、可跳读的 VitePress 知识库，并通过 GitHub Actions 自动发布到 GitHub Pages。
 
-覆盖范围：C 语言与电路地基 → 51 / STM32 → 通信协议 / RTOS / 底层机制 → 工程化 / 嵌入式 Linux / 面试，另有电子设计竞赛专题。
+当前仓库同时保留原有的嵌入式路线图与 AI Infra 补充讲义；新知识库位于 `/ai-infra/book/`，首页、搜索与导航均以知识库为主入口。
+
+## 内容结构
+
+- **12 个章首页**：概览、本章目录与跨节导航
+- **100 个正文页**：按原书章、节重新排版，保留练习、“谬误与陷阱”与本章小结
+- **原书图示**：495 幅图、133 组表格、290 组显示公式，以高清 PNG 嵌入
+- **知识库导览**：三部分结构和四条角色阅读路径
+- **检索能力**：VitePress 本地全文搜索、侧栏章节目录、深色模式与移动端目录
 
 ## 本地运行
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:5173
+pnpm dev
 ```
 
-## 构建
-
-```bash
-pnpm build    # 输出到 docs/.vitepress/dist
-pnpm preview
-```
-
-## 目录结构
-
-```
-docs/
-├── .vitepress/config.mts   # 站点配置、侧边栏、搜索
-├── .vitepress/theme/       # 自定义样式（栏目入口卡片）
-├── index.md                # 首页
-├── start/                  # 使用说明与环境准备
-├── roadmap/                # 阶段 0–3 的学习路径
-├── career/                 # 求职：JD / 简历 / 项目 / 八股 / 手撕 / 流程
-├── resources/              # 中英文资源索引、手册、硬件
-└── contest/                # 电子设计竞赛专题
-    ├── control/            # 知识地图（感知/决策/执行/调试）
-    ├── cases/              # 按年份拆解的案例
-    ├── modules-code/       # 9 组可运行模块代码
-    └── drills/             # 训练题库与迷你赛
-```
-
-## 新增一页
-
-1. 在对应目录建 `.md`
-2. 在 `docs/.vitepress/config.mts` 的 `sidebar` 里加一条链接
-3. 跑 `pnpm dev` 确认
-
-## 写作约定
-
-每篇尽量按四段式组织，读者能快速判断要不要读：
-
-1. 要解决的问题
-2. 前置知识
-3. 学习材料（带难度标记）
-4. 验收项目
-
-资源标记：🟢 入门 / 🟡 进阶 / 🔴 硬核 / 🎬 视频 / 📕 书 / ⚠️ 有过时内容。
-
-## 维护脚本
-
-- `pnpm check:links`：扫描 `docs/**/*.md` 里的全部外链并检测可达性。
-  - 可加参数缩小范围，如 `node tools/check_links.mjs contest`。
-  - GitHub 仓库链接改走 GitHub API 判定，避免网页端 502/限流误报。
-  - 403 / 429 / 5xx 与超时记为 ⚠️「需人工确认」，不算失效；404 才算真异常。
-- `docs/.vitepress/data/changelog.mts`：首页「最近更新」的数据源，每次发内容在最前面加一条即可。
-- `python tools/fix_punct.py [--write]`：把中文句子里的半角 `, ; : ? !` 和半角括号统一成全角，跳过代码与链接。
-- `python tools/fix_quotes.py [--write]`：把中文段落里成对的 `"..."` 换成 `“...”`。
-- `python tools/lint_punct.py`：检查遗留的半角标点，CI 构建前会跑一次。
-- `python tools/check_docs.py`：检查内部断链、侧边栏里没有对应页面的入口、以及缺少 `description` 的页面，CI 构建前会跑一次。
-- 每页的 `description` 写在 frontmatter 里，会被 `config.mts` 的 `transformHead` 注入成 `meta description`、`og:*`、`twitter:*`、`canonical` 和 JSON-LD；没有写则退回站点级简介。新增页面记得补一句 60–80 字的摘要。
-- `tools/gen_og.py`：生成分享卡片 `docs/public/og-image.png`（1200×630）。改了站点标题或主色后重跑。
-- `SITE_URL` 环境变量：部署时由工作流注入（如 `https://<user>.github.io/<repo>/`），用于生成 `sitemap.xml` 和绝对地址的 `og:image`。本地不设则不生成 sitemap。
-- Mermaid 图由 `docs/.vitepress/theme/Mermaid.vue` 在浏览器端按需加载，不再进入主包；写 ` ```mermaid ` 代码块即可，无需额外配置。
-- 原理图用内联 `<svg class="fig">`，样式见 `custom.css` 的 `.fig` 系列，`fill`/`stroke` 全用 `currentColor` 和主题变量，自动适配深色模式。
-- 访问统计在 `theme/VisitStats.vue`，用 abacus 免费计数接口，站点总量与本页阅读量分开计。换命名空间（`NS` 常量）即可从零重新计数；接口不可用时整块自动隐藏。
-
-## 部署
-
-静态站点，产物在 `docs/.vitepress/dist`，任意平台可托管。
-
-### GitHub Pages（推荐）
-
-工作流已配好：`.github/workflows/deploy.yml`。
-
-1. 在 GitHub 新建仓库，把本项目推上去（`main` 或 `master` 分支）
-2. 仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**
-3. 之后每次 push 自动构建发布
-
-`base` 路径由工作流自动判断：
-
-- 仓库名形如 `<user>.github.io` → 部署在根路径 `/`
-- 其他仓库名 → 自动使用 `/<repo>/`，不需要手改配置
-
-### 自定义域名
-
-1. 在 `docs/public/` 下新建 `CNAME` 文件，内容写你的域名（不带 `https://`）
-2. 域名 DNS 添加 CNAME 指向 `<user>.github.io`
-3. 仓库 Settings → Pages → Custom domain 填同一个域名，勾选 Enforce HTTPS
-
-自定义域名是根路径部署，工作流里的 `DOCS_BASE` 需要改成 `/`。
-
-### Cloudflare Pages / Vercel
-
-| 平台 | 构建命令 | 输出目录 |
-| --- | --- | --- |
-| Cloudflare Pages | `pnpm build` | `docs/.vitepress/dist` |
-| Vercel | `pnpm build` | `docs/.vitepress/dist` |
-
-两者都部署在根路径，不需要设置 `DOCS_BASE`。
-
-### 本地验证部署产物
+构建与预览：
 
 ```bash
 pnpm build
-pnpm preview     # http://localhost:4173
+pnpm preview
 ```
 
-## 版权
+质量检查：
 
-站内只做索引与链接编排，教程、手册、视频的版权归原作者所有。
+```bash
+pnpm check
+python tools/build_ai_infra_kb.py "C:/Users/Lenovo/Downloads/AI-Infra-Book.pdf"
+```
+
+## 从 PDF 重新生成
+
+生成脚本默认读取 `~/Downloads/AI-Infra-Book.pdf`：
+
+```bash
+python tools/build_ai_infra_kb.py
+```
+
+也可以显式传入 PDF：
+
+```bash
+python tools/build_ai_infra_kb.py "path/to/AI-Infra-Book.pdf"
+```
+
+脚本会：
+
+1. 按原书字体层级识别章、节、小节、正文、代码、脚注和图表题注；
+2. 去掉页眉、页码和脚注，并按视觉行重新合并中文段落；
+3. 从 PDF 裁出图示、表格、显示公式并输出到 `docs/public/ai-infra-book/`；
+4. 在 `docs/ai-infra/book/` 生成章首页与正文页；
+5. 在 `docs/.vitepress/data/ai-infra-book.mts` 生成首页与侧栏共用的导航数据；
+6. 从 `tools/templates/ai_infra_book_index.md` 复制知识库导览页。
+
+PDF 原稿本身不提交到仓库；维护者需要在本地提供同一版本的 PDF 才能重新生成。
+
+## 目录
+
+```text
+docs/
+├── .vitepress/
+│   ├── config.mts             # 站点配置、搜索、侧栏、SEO
+│   ├── theme/                 # 知识库样式与页面组件
+│   └── data/ai-infra-book.mts # 自动生成的章节目录数据
+├── ai-infra/
+│   ├── book/                  # 12 章知识库（生成产物）
+│   ├── gpu.md                 # 补充讲义：GPU 与 CUDA
+│   ├── operators.md           # 补充讲义：算子优化
+│   ├── training.md            # 补充讲义：分布式训练
+│   └── inference.md           # 补充讲义：推理服务
+├── public/ai-infra-book/      # 图示、表格与公式图片
+├── index.md                   # 知识库首页
+├── roadmap/ …                 # 旧版嵌入式内容
+└── contest/ …                 # 旧版电赛内容
+
+tools/
+├── build_ai_infra_kb.py       # PDF → Markdown + 图片 + 导航
+├── templates/ai_infra_book_index.md
+├── check_docs.py              # 内部链接、侧栏与 frontmatter 检查
+├── lint_punct.py              # 中文标点检查
+└── check_links.mjs            # 外链检查
+```
+
+## GitHub Pages 部署
+
+工作流位于 `.github/workflows/deploy.yml`，推送到 `master` 分支后自动构建并发布。
+
+首次启用时，在仓库依次进入：
+
+1. **Settings → Pages**
+2. **Build and deployment → Source**
+3. 选择 **GitHub Actions**
+
+项目站点地址由仓库名自动推导：
+
+```text
+https://<user>.github.io/<repo>/
+```
+
+当前仓库对应地址：
+
+```text
+https://tmr370458.github.io/tmr_embeddedRoadmap/
+```
+
+工作流会自动注入 `DOCS_BASE` 和 `SITE_URL`，无需手动修改路径。自定义域名时，将 `docs/public/CNAME` 写入域名，并把工作流中的 `DOCS_BASE` 改为 `/`。
+
+## 版权与来源
+
+知识库基于用户提供的《深入理解 AI Infra：量化分析与系统设计》v1.0（李博杰，2026-10-01）整理，仅用于学习、检索与阅读；正文、图示、公式、表格与练习的著作权归原作者所有。
+
+原书前言列出的配套仓库为 [bojieli/ai-infra-book](https://github.com/bojieli/ai-infra-book)，包含实验、量化计算、论文资料与硬件参数表。

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520" role="img" aria-labelledby="title desc">
+  <title id="title">AI Infra 系统示意</title>
+  <desc id="desc">模型张量经过加速器计算，与高带宽显存和高速互联交换数据，再进入服务调度与批量请求。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ccfbf1"/>
+      <stop offset=".55" stop-color="#e0f2fe"/>
+      <stop offset="1" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#155e75"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0f172a" flood-opacity=".14"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="24" y="20" width="632" height="480" rx="44" fill="url(#bg)"/>
+  <circle cx="106" cy="94" r="50" fill="#fff" opacity=".55"/>
+  <circle cx="586" cy="430" r="74" fill="#fff" opacity=".5"/>
+
+  <g filter="url(#shadow)">
+    <rect x="70" y="102" width="142" height="58" rx="17" fill="#fff"/>
+    <rect x="70" y="188" width="142" height="58" rx="17" fill="#fff"/>
+    <rect x="70" y="336" width="142" height="58" rx="17" fill="#fff"/>
+    <rect x="70" y="422" width="142" height="58" rx="17" fill="#fff"/>
+
+    <rect x="164" y="157" width="232" height="274" rx="33" fill="url(#chip)"/>
+    <rect x="189" y="182" width="182" height="224" rx="23" fill="#0b4f4a" stroke="#99f6e4" stroke-opacity=".42"/>
+    <g fill="#99f6e4">
+      <rect x="214" y="208" width="52" height="52" rx="10"/>
+      <rect x="276" y="208" width="52" height="52" rx="10" opacity=".8"/>
+      <rect x="214" y="270" width="52" height="52" rx="10" opacity=".8"/>
+      <rect x="276" y="270" width="52" height="52" rx="10"/>
+      <rect x="239" y="338" width="82" height="38" rx="12" fill="#5eead4"/>
+    </g>
+    <g stroke="#5eead4" stroke-width="3" stroke-linecap="round">
+      <path d="M257 222h26M257 282h26M290 244v52"/>
+    </g>
+
+    <rect x="452" y="102" width="154" height="68" rx="19" fill="#fff"/>
+    <rect x="452" y="188" width="154" height="68" rx="19" fill="#fff"/>
+    <rect x="452" y="336" width="154" height="68" rx="19" fill="url(#warm)"/>
+    <rect x="452" y="422" width="154" height="68" rx="19" fill="#fff"/>
+  </g>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+    <text x="141" y="126" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">MODEL</text>
+    <text x="141" y="148" fill="#0f172a" font-size="17" font-weight="700">模型与负载</text>
+
+    <text x="141" y="212" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">MEMORY</text>
+    <text x="141" y="234" fill="#0f172a" font-size="17" font-weight="700">容量与带宽</text>
+
+    <text x="141" y="360" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">FABRIC</text>
+    <text x="141" y="382" fill="#0f172a" font-size="17" font-weight="700">互联与网络</text>
+
+    <text x="141" y="446" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">SCHEDULER</text>
+    <text x="141" y="468" fill="#0f172a" font-size="17" font-weight="700">服务与任务</text>
+
+    <text x="529" y="128" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">COMPUTE</text>
+    <text x="529" y="150" fill="#0f172a" font-size="17" font-weight="700">算力与延迟</text>
+
+    <text x="529" y="214" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">STATE</text>
+    <text x="529" y="236" fill="#0f172a" font-size="17" font-weight="700">KV · 激活 · 梯度</text>
+
+    <text x="529" y="365" fill="#fff" font-size="13" font-weight="800" letter-spacing="1.2">TRANSFER</text>
+    <text x="529" y="387" fill="#fff" font-size="17" font-weight="700">搬移与等待</text>
+
+    <text x="529" y="446" fill="#0f766e" font-size="13" font-weight="800" letter-spacing="1.2">TRAIN</text>
+    <text x="529" y="468" fill="#0f172a" font-size="17" font-weight="700">恢复与部署</text>
+  </g>
+
+  <g fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow)">
+    <path d="M212 131h38"/>
+    <path d="M212 217h38"/>
+    <path d="M212 365h38"/>
+    <path d="M212 451h38"/>
+    <path d="M452 136h-56"/>
+    <path d="M452 222h-56"/>
+    <path d="M396 370h56"/>
+    <path d="M452 456h-56"/>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="229" y="182" fill="#ccfbf1" font-size="12" font-weight="700">ACCELERATOR</text>
+    <text x="229" y="428" fill="#ccfbf1" font-size="11">bandwidth-aware · dataflow · scheduling</text>
+  </g>
+</svg>

@@ -53,7 +53,7 @@ def check_links(files: set[str]) -> None:
 def check_nav(files: set[str]) -> None:
     cfg = CFG.read_text(encoding="utf-8")
     for link in re.findall(r"link:\s*'([^']+)'", cfg):
-        p = link.strip("/")
+        p = link.split("#", 1)[0].strip("/")
         cands = ["index.md"] if not p else [f"{p}.md", f"{p}/index.md"]
         if not any(c in files for c in cands):
             problems.append(f"侧边栏入口无对应页面 -> {link}")

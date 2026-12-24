@@ -1,6 +1,6 @@
 ---
-title: AI Infra 总览
-description: "从嵌入式与系统基础出发，理解 GPU 执行模型、算子优化、分布式训练和推理服务，形成一条可验证的 AI Infra 学习路径。"
+title: AI Infra 补充讲义
+description: "知识库之外的实战补充讲义：GPU 与 CUDA、算子优化、分布式训练、推理服务及配套调试工具。"
 type: index
 stage: 3
 level: 3
@@ -12,7 +12,11 @@ verified: 2026-12
 status: 理论说明
 limits: 章节以 NVIDIA CUDA 为主线；AMD ROCm、国产加速器和专用 NPU 的 API 与工具链需要另查厂商文档
 ---
-# AI Infra 总览
+# AI Infra 补充讲义
+
+::: tip 主知识库
+《深入理解 AI Infra：量化分析与系统设计》的 12 章正文、图示、公式与练习已整理为独立知识库，请优先进入 [知识库导览](./book/)。
+:::
 
 ## 这个章节解决什么问题
 
